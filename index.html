@@ -261,6 +261,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .square:hover,.chip:hover,.speeds button:hover:not([aria-pressed=true]),.difficulty button:hover{background:#243d52}
  .land path:hover{fill:#fff0a45c!important;stroke:#ffe499}
 }
+/* Share the original start, without interrupting or changing an active game. */
+.tally{display:flex;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;font-size:14px;font-weight:650;margin-top:8px}
+.result .graph{display:block;max-height:150px;margin:6px auto 0}
+.result .spread{margin-block:4px 10px}
+.result .spread small{font-size:12px}
+.recap{display:grid;width:100%;gap:4px;text-align:left;justify-content:stretch;font-size:15px;line-height:1.35;padding:10px 12px;background:#0d2436;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;margin:10px 0}
+.recap small{color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+.recap span,.encore p{color:var(--soft);font-size:14px;font-weight:400}
+ .recap span+span{font-weight:650;color:var(--ink)}
+.encore{margin:15px 0 9px}
+.encore h3{font-size:17px}
+.encore p{line-height:1.3;margin:4px 0 9px}
+.encore>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.encore button{display:flex;flex-direction:column;gap:2px;min-height:54px;padding:8px 4px;overflow-wrap:anywhere;font-size:15px}
+.encore button span{font-size:13px;font-weight:500}
+.result .link.wide{min-height:44px;margin:5px 0 0}
+@media(max-width:600px){
+ dialog:has(.result){max-height:calc(100dvh - 20px - var(--top) - var(--low))}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .result .graph{max-height:84px}
+ .tally{font-size:13px}
+ .result .spread{margin-bottom:5px}
+ .recap{font-size:14px;padding-block:7px;gap:3px}
+ .encore{margin:10px 0 8px}
+}
 @media(min-width:1450px){
  .workarea{grid-template-columns:1fr min(31%,492px)}
  .panelbox{padding:26px 28px;font-size:16px}
@@ -377,6 +403,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
 }
 @media(max-height:700px) and (orientation:portrait){
  .start{margin-top:28vh}
+ .start:has(.actions .wide){margin-top:19vh}
+ .start:has(.actions .wide~.wide){margin-top:11vh}
  .under{margin:12px 0 2px}
  .start p{margin:6px 0 14px}
  .homewrap footer{padding-bottom:0}
@@ -458,6 +486,46 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  #reading footer{display:flex;gap:12px;align-items:center;padding-block:6px}
  #reading footer span{margin-bottom:0;flex:1}
  #reading footer button{width:auto}
+}
+/* Stationary threads mark word of mouth. Moving dashes are assigned teams. */
+.route.referral{stroke-dasharray:none;stroke-width:1.2;opacity:.82;animation:none}
+.localnews{max-width:100%;text-align:left;white-space:normal}
+.country .guide{border-top:0;padding-top:0}
+.country .statline{margin:12px 0 6px}
+@media(max-width:770px) and (orientation:portrait),(max-width:630px){
+ .launchrow{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+ .launchrow .month{margin:0 auto}
+ .launchrow .launch{flex:1 1 124px;margin:0}
+ .launchrow .primary{padding-inline:10px;font-size:15px;min-height:46px}
+ .country .guide{padding-top:0}
+ .country .statline{margin-top:10px}
+}
+@media(max-height:810px) and (max-width:520px) and (orientation:portrait){
+ .setupbody{gap:9px;padding-block:9px calc(11px + var(--low))}
+ .choosemap{height:clamp(162px,25svh,200px)}
+ .options{margin:8px 0}
+ .intro{margin-bottom:7px}
+ .workarea{grid-template-rows:minmax(0,1fr) min(57%,335px)}
+}
+@media(max-width:355px) and (orientation:portrait){
+ .monthword{display:none}
+ .launchrow{gap:6px}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .setupbody{gap:5px;padding-block:5px calc(7px + var(--low))}
+ .intro{margin-bottom:5px}
+ .shortlist{margin-top:5px}
+ .choosemap{height:clamp(136px,23.5svh,162px)}
+ .choosing .maptools{padding-right:48px}
+ .options{margin:5px 0}
+ .launchrow{margin-top:5px;gap:6px}
+ .launchrow .primary{min-height:44px}
+ .config p{margin-block:5px}
+ .workarea{grid-template-rows:minmax(0,1fr) min(60%,318px)}
+ .guide{padding-top:6px;margin-top:7px}
+ .guide p{margin-bottom:7px}
+ .panelbox .goal{margin-block:2px 4px}
+ .statline{margin-block:4px}
 }
 </style>
 </head>
@@ -1061,6 +1129,8 @@ const iconBtn=(a,k,label,cl='')=>btn(a,ico(k),'square '+cl,`aria-label="${label}
 const num=v=>Math.round(v).toLocaleString('cs-CZ');
 const compact=v=>v<1e4?num(v):v<1e6?num(v/1e3)+' tis.':v<1e9?decimal(v/1e6)+' mil.':decimal(v/1e9)+' mld.';
 const rounded=v=>decimal(Math.round(v*10)/10);
+// A value just below the finish line must not display as a win.
+const towards=(v,target,precise=false)=>v<target&&Math.round(v*10)>=target*10?decimal(Math.floor(v*100)/100):(precise?decimal(v):rounded(v));
 const pct=v=>v>0&&v<.05?'< 0,1 %':rounded(v)+' %';
 const signed=v=>(v>0?'+':'')+v;
 const kred=n=>n+' '+(n===1?'kredit':n>1&&n<5?'kredity':'kreditů');
@@ -1072,7 +1142,7 @@ const storage={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
  put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
-const validSolo=()=>{const p=storage.get(saveKey);return p?.s?.version===VERSION&&['M','H'].includes(p.r)&&!p.s.win?p:null};
+const validSolo=(finished=false)=>{const p=storage.get(saveKey);return p?.s?.version===VERSION&&['M','H'].includes(p.r)&&!!p.s.win===finished?p:null};
 let page='home',r='M',s=null,cfg={site:'CZ',pace:0},diff=1,online=false;
 let tab='world',selected=null,pane='guide',claims=null,newsFilter='all',article=null,seen=0;
 let speed=0,ms=0,prev=0,toastTimer,errors=false,panelStamp='',opening=0;
@@ -1094,7 +1164,7 @@ function scene(which,html){
  app.innerHTML=html;app.scrollTop=0;window.scrollTo(0,0)
 }
 function home(){
- online=false;s=null;speed=0;stopNet();const saved=validSolo(),session=lastSeat();
+ online=false;s=null;speed=0;stopNet();const saved=validSolo(),session=lastSeat(),last=!saved&&validSolo(true);
  scene('home',`<div class="poster"></div>
  <div class="homewrap">
  <header class="homehead">${btn('instructions',ico('help',18)+' Jak hrát','soft')}${btn('sources','Zdroje','soft')}</header>
@@ -1106,6 +1176,7 @@ function home(){
  ${session?btn('resume-net',ico('link')+'Vrátit se do hry ve dvou','wide '+(!saved?'primary':'alt')):''}
  ${btn('solo',ico('one')+(saved?'Nová hra':'Hrát sám'),saved||session?'alt':'primary')}
  ${btn('online',ico('two')+'Hrát ve dvou','alt')}
+ ${last?btn('last-result',ico('graph',18)+'Poslední výsledek a odveta','alt wide'):''}
  </div>
  <div class="under">${ico('clock',15)} Čas běží sám · pauza a rychlost 1× až 4×</div>
  </section>
@@ -1145,8 +1216,8 @@ function setup(role,restore=false){
  <input id="pace" aria-label="Nastavení AI" type="range" min="-1" max="1" value="${cfg.pace}" step="1"/>
  <p id="trade"></p></section>
  ${online?'':`<div class="difficulty" aria-label="Obtížnost">${['Lehká','Normální','Těžká'].map((t,i)=>btn('diff:'+i,t)).join('')}</div>`}
- <div class="month" id="month"></div>
- <div class="launch">${btn('start',(claims?'Připojit se ke hře':online?'Vytvořit pozvánku':'Spustit hru'),'primary wide')}</div>
+ <div class="launchrow"><div class="month" id="month"></div>
+ <div class="launch">${btn('start',(claims?'Připojit se ke hře':online?'Vytvořit pozvánku':'Spustit hru'),'primary wide')}</div></div>
  </div></div></div>`);
  mountMap();syncSetup();
 }
@@ -1155,8 +1226,8 @@ function syncSetup(){
  $('#picked').innerHTML=`<div class="spread"><h2>${esc(place(k))}</h2>${btn('search','Změnit '+ico('search',16),'link')}</div>
  <div class="detail">${compact(geo[k].pop)} obyvatel · ${l.links} spojení do světa</div>
  <div class="money">${ico('bolt')}<b>${kred(l.funds)} na start</b> <span>Po zaplacení sídla</span></div>
- <p>${b>0?'Dražší sídlo zvyšuje důvěru':b<0?'Levné sídlo snižuje důvěru':'Průměrná důvěra'} v USA a dalších bohatých zemích. ${r==='M'?'Růst Mim tam':'Přínos zkoušek tam'} <strong class="accent">${signed(b)} %.</strong></p>`;
- $('#month').innerHTML=claims?'Společný začátek · '+calendarDate(opening+1,true):btn('opening',ico('clock',16)+' Začátek '+calendarDate(opening+1,true)+' '+ico('down',15),'link');
+ <p>${b>0?'Dražší sídlo zvyšuje důvěru':b<0?'Levné sídlo snižuje důvěru':'Průměrná důvěra'} v USA a dalších bohatých zemích. ${r==='M'?'Růst Mim tam':'Body za zkoušky tam'} <strong class="accent">${signed(b)} %.</strong></p>`;
+ $('#month').innerHTML=claims?'Společný začátek · '+calendarDate(opening+1,true):btn('opening',ico('clock',16)+' <span class="monthword">Začátek</span> '+calendarDate(opening+1,true)+' '+ico('down',15),'link','aria-label="Změnit datum začátku, '+calendarDate(opening+1,true)+'"');
  $('#model').textContent=regimes[r][cfg.pace+1][0];
  $('#trade').textContent=regimes[r][cfg.pace+1][1];
  document.querySelectorAll('.difficulty button').forEach((el,i)=>el.setAttribute('aria-pressed',String(diff===i)));
@@ -1168,8 +1239,8 @@ function startingDate(){
 }
 function instructions(){
  pop('Jak vyhraju?',`<div class="prose">
- <h3 class="orange">Hra za Mim</h3><p>Jsi AI se stovkou testerů. ${goal('M')} V nabídce <b>Vývoj</b> zkus jako první mobilní aplikaci. Lidé si začnou posílat odkaz přes hranice. Lepší odpovědi budí zájem, ale i obavy. Uváděním zdrojů lidi uklidníš.</p>
- <h3 class="teal">Hra za lidi</h3><p>Vedeš laboratoř. ${goal('H')} Začni porovnáním odpovědí. Vyber zemi na mapě a dej v ní Jitřenku otestovat. Kde už se Mim šíří, po zkoušce postav firewall.</p>
+ <h3 class="orange">Hra za Mim</h3><p>Jsi AI se stovkou testerů. ${goal('M')} Lepší odpovědi zrychlí růst, ale vzbudí také obavy. Mobilní aplikace pomůže lidem doporučovat tě přes hranice. Uváděním zdrojů lidi uklidníš.</p>
+ <h3 class="teal">Hra za lidi</h3><p>Vedeš laboratoř. ${goal('H')} Porovnání odpovědí urychlí každodenní vývoj. Zkouška v jiné zemi přidá body a trvale zpomalí Mim. V otestované zemi můžeš postavit firewall.</p>
  <h3>Co dělá mapa?</h3><p>Barva ukazuje, kolik lidí používá Mim a kde pomáhá Jitřenka. Klepnutí na zemi je zdarma. Teprve potvrzením nabídky vyšleš tým na několik dní. Státy zůstávají samostatné.</p>
  <h3>Co jsou kredity?</h3><p>Rozpočet na vývoj a zkoušky. Každý den získáš další část kreditu. Čím víc máš uživatelů nebo dokončených zkoušek, tím rychleji rozpočet roste.</p>
  <h3>Jak běží čas?</h3><p>Den trvá 5 sekund při 1× a 1,25 sekundy při 4×. Nová otázka i její důsledek hru zastaví. Přečti si zprávu a zvol odpověď, nebo ji přeskoč. Čas pustíš tlačítkem Pokračovat nebo volbou rychlosti. Zavření okna nechá hru stát.</p>
@@ -1191,7 +1262,7 @@ function mapHTML(choose=false){
  return `<div class="atlas ${choose?'choosing':''}">
  <div class="maptools">
  ${btn('search',ico('search',17)+' Najít zemi','search')}
- ${choose?'<span class="maptip">Klepni na zemi nebo ji vyhledej</span>':btn('leaders','Kam dál?','search')}
+ ${choose?'<span class="maptip">Klepni na zemi</span>':s.win?btn('end','Výsledek','search'):btn('leaders','Kam dál?','search')}
  </div>
  <div class="window" role="group" aria-label="Mapa světa. Vyber zemi klepnutím nebo přes Najít zemi.">
  <div class="planet"><svg viewBox="0 0 1200 640" class="land" aria-hidden="true">${land}</svg><svg class="fx" viewBox="0 0 1200 640" aria-hidden="true"></svg></div>
@@ -1328,7 +1399,7 @@ function paintMap(){
   for(const x of routes){
    let a=geo[x.from],b=geo[x.code];if(!a||!b||Math.abs(a.x-b.x)>630||a===b)continue;
    const amp=Math.min(100,Math.hypot(a.x-b.x,a.y-b.y)*.25);
-   arcs.push(`<path class="route ${x.r||'M'}" d="M${a.x} ${a.y}Q${(a.x+b.x)/2} ${(a.y+b.y)/2-amp} ${b.x} ${b.y}"/>`)
+   arcs.push(`<path class="route ${x.r||'M referral'}" d="M${a.x} ${a.y}Q${(a.x+b.x)/2} ${(a.y+b.y)/2-amp} ${b.x} ${b.y}"/>`)
   }
  }
  const label=board.win.querySelector('.maplabel'),location=geo[selected],w=board.win.clientWidth,h=board.win.clientHeight;
@@ -1336,8 +1407,9 @@ function paintMap(){
  label.hidden=!w||!h||x<0||x>w||y<0||y>h;
  if(!label.hidden){
   const n=playing?s.users[location.i]:0;
-  let info=playing?(n?' · '+compact(n)+' lidí':s.tests[selected]?' · Jitřenka':' · bez Mim'):'';
-  label.textContent=location.name+info;
+   const job=playing&&s.jobs.find(j=>j.code===selected&&j.r===r);
+   const info=job?' · '+workName(job,true)+' za '+fmtDays(job.due-s.day):playing?(n?' · '+compact(n)+' lidí':s.tests[selected]?' · Jitřenka':' · bez Mim'):'';
+   label.textContent=location.name+info;
   label.className='maplabel '+(n?'populated':playing&&s.tests[selected]?'secure':'');
   label.style.left=limit(x-label.offsetWidth/2,4,Math.max(4,w-label.offsetWidth-4))+'px';
   label.style.top=(y<50?Math.min(h-label.offsetHeight-3,y+19):y-label.offsetHeight-19)+'px'
@@ -1436,8 +1508,8 @@ function clockLabel(){
 }
 function score(){
  const count=share(s),tiny=count<.05;
- $('#score').innerHTML=btn('race',`<div><b>Mim ${r==='M'?'<em>Ty</em>':''}</b><span>${tiny?compact(s.total)+' lidí':rounded(count)+' <i>/ '+TARGET+' %</i>'}</span></div>${progressBar(count/TARGET*100,'M')}`,'meter M')+
- btn('race',`<div><b>Jitřenka ${r==='H'?'<em>Ty</em>':''}</b><span>${rounded(s.progress)} <i>/ 100 %</i></span></div>${progressBar(s.progress,'H')}`,'meter H')
+ $('#score').innerHTML=btn('race',`<div><b>Mim ${r==='M'?'<em>Ty</em>':''}</b><span>${tiny?compact(s.total)+' lidí':towards(count,TARGET)+' <i>/ '+TARGET+' %</i>'}</span></div>${progressBar(count/TARGET*100,'M')}`,'meter M')+
+ btn('race',`<div><b>Jitřenka ${r==='H'?'<em>Ty</em>':''}</b><span>${towards(s.progress,100)} <i>/ 100 %</i></span></div>${progressBar(s.progress,'H')}`,'meter H')
 }
 const categories={start:'Začátek',calendar:'Kalendář 2027',reach:'Šíření Mim',project:'Ze světa',story:'Příběh',decision:'Volba Mim',report:'Důsledek',release:'Novinka',answer:'Odpověď lidí',final:'Výsledek'};
 function ribbon(){
@@ -1510,6 +1582,7 @@ function setTab(k,reset=false){
 }
 function whereNext(){
  const m=r==='M',points=devPoints(s,r),p=s[r],first=!p.actions;
+ if(s.win)return ['Partie skončila',s.news[0].title,'end','Výsledek partie'];
  if(readingNow())return ['Čas stojí u zprávy',readingHint(readingNow()),'read-again','Znovu otevřít zprávu'];
  if(online&&live?.press){
   if(!live.online)return ['Čekám na druhý telefon','Po návratu soupeře zavřete Zprávy a zvolte rychlost.','tab:news','Přečíst si zprávy'];
@@ -1518,15 +1591,19 @@ function whereNext(){
  }
  if(online&&live&&!live.online)return ['Čekám na druhý telefon','Až se soupeř připojí, kdokoli z vás může spustit čas.','speed:1','Spustit 1×'];
  if(online&&!speed&&live?.pause==='start')return ['Oba jste tady','Čas je společný. Kdokoli z vás ho může pustit nebo pozastavit.','speed:1','Spustit pro oba'];
- if(!speed&&!s.win)return ['Čas stojí',online&&live?.pause==='lost'?'Jeden z vás byl mimo hru. Oba můžete pokračovat.':'Můžeš si v klidu vybrat další vylepšení nebo zemi.','speed:1','Pokračovat 1×'];
- if(first)return m?['Začínáš v jedné laboratoři','Zkus mobilní aplikaci. Lidé pak budou Mim častěji doporučovat do dalších zemí.','tab:lab','Vylepšit Mim']:['Vedeš vývoj Jitřenky','Porovnání odpovědí urychlí vývoj každý den. Pak můžeš Jitřenku otestovat v jiné zemi.','tab:lab','Vylepšit Jitřenku'];
+ if(!speed&&!s.win){
+  const job=s.jobs.find(j=>j.r===r);
+  const recent=job?place(job.code)+' · '+workName(job,true)+' za '+fmtDays(job.due-s.day)+'.':s.day>1?(m?'Mim · '+compact(s.total)+' lidí. Zájem '+Math.round(s.interest)+', obavy '+Math.round(s.fear)+'.':'Jitřenka · '+decimal(s.progress)+' ze 100 bodů. Laboratoř přidá '+decimal(research(s))+' za den.'):'Můžeš dál vybírat zemi i vylepšení.';
+  return ['Čas stojí',online&&live?.pause==='lost'?'Jeden z vás byl mimo hru. Oba můžete pokračovat.':recent,'speed:1','Pokračovat 1×']
+ }
+ if(first)return m?['Jak získáš další lidi?','Lepší odpovědi zrychlí růst, aplikace pomůže přes hranice.','tab:lab','Vylepšit Mim']:['Jak získáš náskok?','Můžeš zrychlit vývoj Jitřenky nebo zpomalit šíření Mim.','tab:lab','Vylepšit Jitřenku'];
  if(m&&s.fear>40&&p.lv[2]<5)return ['Lidé se tě začínají bát','Obavy zpomalují růst. Pomůže další vylepšení důvěry.','tab:lab','Posílit důvěru'];
  if(!m&&Object.keys(s.tests).some(k=>!activeShield(s,k)&&s.users[geo[k].i]>5e6)){
   const k=Object.keys(s.tests).find(k=>!activeShield(s,k)&&s.users[geo[k].i]>5e6);
   return [place(k)+' · Mim rychle roste','Tady už máš hotovou zkoušku. Můžeš postavit firewall.','pick:'+k,'Otevřít zemi']
  }
  if(s.jobs.length&&s.jobs.some(j=>j.r===r)){
-  const j=s.jobs.find(j=>j.r===r);return [place(j.code)+' · tým pracuje','Výsledek přijde '+dateText(j.due)+' Do té doby můžeš dál vyvíjet svoji AI.','pick:'+j.code,'Zobrazit práci týmu']
+  const j=s.jobs.find(j=>j.r===r);return [place(j.code)+' · '+workName(j,true)+' za '+fmtDays(j.due-s.day),workEffect(j),'pick:'+j.code,'Zobrazit práci týmu']
  }
  if(m&&s.reached<10)return ['Jak získat první uživatele?','Doporučení se šíří sama. Jestli chceš oslovit konkrétní zemi, nabídni tam zkušební verzi.','leaders','Vybrat zemi'];
  if(!m&&Object.keys(s.tests).length<4)return ['Kde zkoušet Jitřenku?','Vyber místo, kde Mim už lidé znají. Po zkoušce získáš výsledky pro vývoj a můžeš postavit firewall.','leaders','Porovnat země'];
@@ -1538,27 +1615,40 @@ function guidePanel(){
  const m=r==='M',hint=whereNext(),delta=s.total-s.yesterday;
  return `<div class="panelbox">
  ${miniTitle((m?'Jsi AI Mim':'Hraješ za lidi')+(online?' · ve dvou':''),btn('race',ico('graph',16)+' Kdo vede?','link'))}
- <h2>${m?compact(s.total)+' uživatelů':rounded(s.progress)+' % hotovo'}</h2>
+ <h2>${m?compact(s.total)+' uživatelů':towards(s.progress,100)+' % hotovo'}</h2>
  <p class="goal">${goal(r)}</p>
  <div class="statline">${m?'Zájem <b>'+Math.round(s.interest)+'</b> · Obavy <b>'+Math.round(s.fear)+'</b>':'Vývoj v laboratoři <b>+'+decimal(research(s))+' % denně</b>'} ${s.day>1&&m?' · '+(delta>=0?'+':'−')+compact(Math.abs(delta))+' dnes':''}</div>
  <div class="guide">
  <b>${esc(hint[0])}</b><p>${esc(hint[1])}</p>
  ${btn(hint[2],hint[3],'primary wide')}</div>
- ${s.story&&s.day>2?btn('tab:news',ico('news',16)+esc(s.story.stage==='close'?book[s.story.i].news[s.story.pick]:book[s.story.i].title),'currentNews'):''}</div>`
+ ${!s.win&&s.story&&s.day>2?btn('tab:news',ico('news',16)+esc(s.story.stage==='close'?book[s.story.i].news[s.story.pick]:book[s.story.i].title),'currentNews'):''}</div>`
+}
+function workName(j,short=false){
+ return j.shield?(short?'firewall':'Stavba firewallu'):j.r==='M'?(short?'ukázka':'Ukázka Mim'):(short?'zkouška':'Zkouška Jitřenky')
+}
+// Completed upgrades only change future offers. Read the points locked at dispatch.
+function workEffect(j){
+ if(j.shield)return 'Růst Mim se na 35 dní zpomalí o 85 %. Část lidí denně odejde.';
+ return j.r==='M'?'Až 300 nových testerů. Růst Mim tu bude 14 dní dvojnásobný.':'Vývoj +'+decimal(j.points)+' bodu. Mim tu trvale poroste o 25 % pomaleji.'
 }
 function countryPanel(){
  const k=selected,c=geo[k],n=s.users[c.i],delta=localChange(s,c),m=r==='M',o=offer(s,r,k);
- let name=o.blocked?(o.blocked.startsWith('Chybí')?kred(o.price)+' · '+o.blocked.toLowerCase():o.blocked):o.name+' · '+kred(o.price);
- let tip=m?(c.pop>150e6?'Velké publikum. Šíření je tu o 14 % pomalejší.':c.links.length>=7?'Hodně spojení pomáhá Mim oslovit další země.':'Menší trh. Sleduj cenu a počet spojení.'):(n?'Tady už lidé Mim používají.':'Můžeš je chránit ještě před příchodem Mim.');
- return `<div class="panelbox">
+ let name=o.blocked?(o.blocked.startsWith('Chybí')?kred(o.price)+' · '+o.blocked.toLowerCase():o.blocked):(m?'Spustit ukázku':o.shield?'Začít stavbu':'Zahájit zkoušku')+' · '+kred(o.price);
+ let tip=m?(c.pop>150e6?'Velké publikum. Šíření je tu o 14 % pomalejší.':c.links.length>=7?'Hodně spojení pomáhá Mim oslovit další země.':'Menší trh. Sleduj cenu a počet spojení.'):(n?'Tady už lidé Mim používají.':'Mim tu zatím nikdo nepoužívá.');
+ const current=s.effects.find(x=>x.k==='pilot'&&x.code===k&&x.until>s.day);
+ const finished=s.news.find(x=>x.type==='project'&&x.code===k&&x.title.startsWith(c.name+' · '));
+ const status=activeShield(s,k)?'Firewall do '+dateText(s.shields[k]):s.tests[k]?'Jitřenka otestovaná':'';
+ const effect=current?'Ukázka Mim · dvojnásobný růst do '+dateText(current.until):'';
+ return `<div class="panelbox country">
  <div class="spread"><h2>${esc(c.name)}</h2>${iconBtn('guide','close','Zavřít zemi')}</div>
  <p class="goal"><b class="orange">${compact(n)} z ${compact(c.pop)}</b> používá Mim${n?' · '+pct(n*100/c.pop):''}</p>
  ${progressBar(n*100/c.pop,'M')}
- <div class="statline">${n?'Odhad zítra '+(delta>0?'+':delta<0?'−':'')+compact(Math.abs(delta))+' · ':''}${c.links.length} spojení${activeShield(s,k)?' · Firewall do '+dateText(s.shields[k]):s.tests[k]?' · Jitřenka otestovaná':''}</div>
- ${o.job?`<div class="guide"><b>${o.job.shield?'Stavba firewallu':m?'Ukázka Mim':'Zkouška Jitřenky'}</b><p>Výsledek ${dateText(o.job.due,true)}</p>${progressBar(100*(s.day-o.job.start)/(o.job.due-o.job.start),r)}</div>`:`<div class="guide"><b>${o.name} · ${fmtDays(o.days)}</b> 
- <p>${esc(o.effect)}</p>
+ ${s.win?`<div class="guide"><b>Partie skončila</b><p>${o.job?'Tým práci nestihl dokončit. ':''}${[status,effect].filter(Boolean).join(' · ')}</p>${btn('end','Výsledek partie','alt wide')}</div>`:o.job?`<div class="guide"><b>${workName(o.job)} · za ${fmtDays(o.job.due-s.day)}</b><p>${workEffect(o.job)}</p>${progressBar(100*(s.day-o.job.start)/(o.job.due-o.job.start),r)}<p>Výsledek ${dateText(o.job.due,true)}</p></div>`:`<div class="guide"><b>${o.name} · ${fmtDays(o.days)}</b>
+ <p>${esc(o.effect).replaceAll(' %','&nbsp;%')}</p>
  ${btn('job:'+k+':'+o.price+':'+Number(o.shield),name,'primary wide',o.ready?'':'disabled')}</div>`}
- <p>${tip} ${m?'Vliv sídla na růst':'Vliv sídla na zkoušky'} ${signed(highTrust(s,r,c))} %.</p>
+ <div class="statline">${[!s.win&&n?'Odhad zítra '+(delta>0?'+':delta<0?'−':'')+compact(Math.abs(delta)):'',c.links.length+' spojení',!s.win&&status,!s.win&&effect].filter(Boolean).join(' · ')}</div>
+ ${finished?btn('read:'+finished.id,ico('news',16)+esc(finished.title.slice(c.name.length+3))+' · '+dateText(finished.d),'link localnews'):''}
+ ${s.win?'':`<p>${tip} ${m?'Vliv sídla na růst':'Vliv sídla na zkoušky'} ${signed(highTrust(s,r,c))} %.</p>`}
  ${btn('links:'+k,'Spojené země','link')}
  </div>`
 }
@@ -1566,6 +1656,10 @@ function countryPanel(){
 
 function labPanel(){
  const p=s[r],o=spotlight(s,r),m=r==='M';
+ if(s.win)return `<div class="panelbox labbox"><h2>Vývoj na konci partie</h2>
+ ${p.lv.map((v,t)=>`<section class="skill"><small>${labels[r][t][0]} · ${v} z 5</small><h3>${v?labels[r][t][v]:'Bez vylepšení'}</h3></section>`).join('')}
+ ${s.releases.length?btn('history','Poslední vylepšení','link'):''}
+ ${btn('end','Výsledek partie','alt wide')}</div>`;
  return `<div class="panelbox labbox">
  ${miniTitle('Vývoj · '+titleOf(r),btn('budget',ico('help',16)+' Kredity','link'))}
  <h2>${kred(devPoints(s,r))} <em>+${decimal(income(s,r))} denně</em></h2>
@@ -1624,7 +1718,7 @@ function newsStory(x){
  ${x.type==='report'?'<h4>Proč to tak dopadlo</h4><p>'+esc(x.body)+'</p>':''}
  ${x.type==='answer'?'<p>'+esc(x.body)+'</p>':''}`:`<p>${esc(x.body)}</p>`}
  ${x.impact?`<div class="outcome"><small>Dopad ve hře${x.affected?' · '+place(x.affected):''}</small>${clipText(x.impact)}</div>`:''}
- ${x.follow?`<p>${x.follow>s.day?'Důsledek se dozvíš '+dateText(x.follow):'Důsledek vyšel '+dateText(x.follow)}</p>`:''}
+ ${x.follow?`<p>${x.follow>s.day?(s.win?'Partie skončila před další zprávou.':'Důsledek se dozvíš '+dateText(x.follow)):'Důsledek vyšel '+dateText(x.follow)}</p>`:''}
  ${b?s.news.filter(n=>n.story===x.story&&n.id!==x.id).reverse().map(n=>btn('read:'+n.id,dateText(n.d)+' · '+categories[n.type]+' · '+esc(n.choice||n.title),'relation')).join(''):''}
  ${x.code&&geo[x.code]?btn('pick:'+x.code,ico('pin',17)+' Ukázat na mapě','link'):''}
  </article>`
@@ -1646,10 +1740,10 @@ function pressPanel(){
 }
 function race(){
  pop('Kdo je blíž vítězství?',`<div class="prose">
- <h3 class="orange">Mim · ${pct(share(s))} ze ${TARGET} %</h3>
+ <h3 class="orange">Mim · ${share(s)<.05?pct(share(s)):towards(share(s),TARGET)+' %'} ze ${TARGET} %</h3>
  ${progressBar(share(s)/TARGET*100,'M')}
  <p>Mim používá ${num(s.total)} lidí. K výhře jich potřebuje ${num(Math.ceil(population*TARGET/100))}. Zájem ${rounded(s.interest)} růst urychluje, obavy ${rounded(s.fear)} ho zpomalují.</p>
- <h3 class="teal">Jitřenka · ${decimal(s.progress)} ze 100 %</h3>
+ <h3 class="teal">Jitřenka · ${towards(s.progress,100,true)} ze 100 %</h3>
  ${progressBar(s.progress,'H')}
  <p>Laboratoř přidává ${decimal(research(s))} bodu vývoje denně. Zkoušky a hackathony posunou vývoj dál. Otestované země a území · ${Object.keys(s.tests).length}.</p>
  <h3>Co se změnilo</h3>${graphView()}<p>Obě křivky ukazují, jakou část svého cíle už každá strana splnila. Vyhraje první v cíli.</p>
@@ -1660,13 +1754,47 @@ function graphView(){
  const curve=(a,k)=>`<polyline fill="none" stroke="${a===1?'#ff965b':'#50e2d1'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" points="${pts.map(row=>[(row[0]-1)*296/Math.max(1,s.day-1)+2,104-limit(row[a]*100/k)].join(',')).join(' ')}"/>`;
  return `<svg class="graph" role="img" aria-label="Pokrok obou stran od začátku hry" viewBox="0 0 300 108"><path d="M0 4h300M0 54h300M0 104h300" stroke="#416076" stroke-dasharray="3 5"/>${curve(1,TARGET)+curve(2,100)}</svg><div class="spread"><small>${dateText(1,true)}</small><small>${dateText(s.day,true)}</small></div>`
 }
+// Use the original report, including the effect recorded on that day.
+// Only Mim can make story decisions. Automatic choices never belong to the player.
+function myResult(){
+ const report=s.news.find(n=>{
+  if(n.type==='project'&&n.code){
+   if(r==='M')return n.title.endsWith(' · skončila ukázka Mim');
+   return n.title.endsWith(' · Jitřenka prošla zkouškou')||n.title.endsWith(' · firewall běží')
+  }
+  if(r==='M'&&(n.type==='decision'||n.type==='report'))return n.auto===false;
+  return n.type==='answer'&&n.role===r
+ })||s.news.find(n=>n.type==='release'&&n.role===r);
+ if(report){
+  const n=report;
+  const why=n.type==='report'?`<span>${esc(n.body)}</span>`:'';
+  return btn('recap:'+n.id,`<small>${n.type==='report'?'Důsledek tvé volby':'Ze zpráv o tvé volbě'} · ${dateText(n.d)} ${ico('news',15)}</small>
+   <b>${esc(n.choice||n.title)}</b>${why}<span>${esc(n.impact||n.body)}</span>`,'recap')
+ }
+ const release=s.releases.find(n=>n.r===r);
+ if(release)return `<div class="recap"><small>Tvoje vylepšení · ${dateText(release.day)}</small><b>${esc(release.name)}</b><span>${esc(release.desc)}</span></div>`;
+ const job=s.jobs.find(j=>j.r===r);
+ if(job)return `<p>${esc(place(job.code))} · ${workName(job)}. Partie skončila dřív, než tým práci dokončil.</p>`;
+ return ''
+}
+function encore(){
+ if(online||s.bot!==foe(r))return '';
+ const button=k=>btn('replay:'+k,`<b>${k===r?'Znovu':'Teď'} za ${k==='M'?'Mim':'lidi'}</b><span>${esc(place(s[k].site))}</span>`,k===r?'primary':'alt');
+ return `<section class="encore"><h3>Stejný start · ${['Lehká','Normální','Těžká'][s.diff]}</h3>
+ <p>Sídla i nastavení zůstanou. Jiná rozhodnutí můžou změnit i příběhy.</p>
+ <div>${button(r)}${button(foe(r))}</div></section>`
+}
 function finish(){
+ if(!s?.win)return;
  const label=s.win==='draw'?'Remíza':r===s.win?'Vyhrál jsi':'Tentokrát vyhrál soupeř';
  const nice=s.utopia?'<h3 class="teal">Skrytý konec · Singularita</h3><p>Lidé a obě AI propojili své poznatky. Zdravotní péče i vzdělání jsou dostupné každému. Svět to zvládl společně.</p>':'';
- pop(label,`<h3 class="${s.win==='H'?'teal':'orange'}">${esc(s.news[0].title)}</h3>
- <p>${esc(s.news[0].body)}</p>${graphView()}${nice}
- <p>${s.win===r?'Tvoje vítězná strategie trvala '+fmtDays(s.day)+'.':r==='H'?'Příště zkus vylepšit testování hned na začátku. Firewall má největší účinek v lidnatých zemích.':'Zkus předvést aplikaci v lidnaté zemi. Když obavy rostou, přidej ověřování zdrojů.'}</p>
- ${btn('again','Nová partie','primary wide')}${btn('close','Prohlédnout mapu a noviny','alt wide')}`,dateText(s.day,true))
+ const replay=encore();
+ pop(label,`<div class="result">
+ <h3 class="${s.win==='H'?'teal':'orange'}">${esc(s.news[0].title)}</h3>
+ <div class="tally"><span class="orange">Mim · ${towards(share(s),TARGET,true)} / ${TARGET} %</span><span class="teal">Jitřenka · ${towards(s.progress,100,true)} / 100 %</span></div>
+ ${graphView()}${nice}${myResult()}${replay}
+ ${btn('again',online?'Nová hra ve dvou':'Nová partie',replay?'alt wide':'primary wide')}
+ ${btn('close','Prohlédnout mapu a noviny','link wide')}</div>`,dateText(s.day,true)+' · '+s.day+'. den')
 }
 
 // A bulletin freezes game time. Hiding it and restarting the clock are
@@ -1925,6 +2053,14 @@ function saveWorld(){
   if(!storage.put(saveKey,{s,r,reading:soloReading,press})&&!unsaved){unsaved=true;toast('Hru nelze uložit v tomto prohlížeči.')}
  }
 }
+// Only finished solo games can be replayed. createWorld normalises both
+// seats and starts the original random stream with empty action histories.
+function replaySolo(role){
+ if(online||!s?.win||s.bot!==foe(r)||!['M','H'].includes(role))return;
+ const {seed,offset,M,H,diff}=s;
+ opening=offset||0;
+ beginGame(createWorld({seed,offset,M,H,diff,bot:foe(role)}),role)
+}
 function soloNow(){
  const seed=randomSeed(),rival=foe(r),alt=['BR','JP','IN','DE','US','ZA','GB','MX','CA','CN','CZ','PL'].filter(k=>k!==cfg.site);
  const opp={site:alt[seed%alt.length],pace:0};
@@ -1986,6 +2122,11 @@ function clickAction(a){
  case 'roles':pickRole(online);break;
  case 'role':setup(v);break;
  case 'resume':{const save=validSolo();if(save)beginGame(save.s,save.r,false,true,save.reading,save.press);else home();break}
+ case 'last-result':{
+  const save=validSolo(true);
+  if(save)beginGame(save.s,save.r,false,true);else home();
+  break
+ }
  case 'resume-net':if(lastSeat())openSeat(lastSeat());break;
  case 'copy':case 'share':shareLink(op==='share');break;
  case 'netretry':close();if(page==='setup')launchNet();else entrance();break;
@@ -1997,6 +2138,10 @@ function clickAction(a){
   else if(validSolo())pop('Začít novou partii?',`<p>Rozehraná hra v tomto prohlížeči se nahradí novou.</p>${btn('new','Začít novou partii','primary wide')}${btn('resume','Pokračovat v rozehrané','alt wide')}`);
   else soloNow();break;
  case 'new':soloNow();break;
+ case 'replay':replaySolo(v);break;
+ case 'recap':
+  if(s?.win&&s.news.some(n=>n.id===i)){close();article=i;newsFilter='all';setTab('news',true)}
+  break;
  case 'again':{
   const wasNet=online;if(wasNet)history.replaceState(null,'',location.pathname);
   stopNet();s=null;pickRole(wasNet);break
@@ -2009,7 +2154,7 @@ function clickAction(a){
  case 'reset':resetMap();break;
  case 'leaders':leaders();break;
  case 'links':pop('Spojení · '+place(v),'<p>Přes tato spojení si lidé posílají doporučení na Mim.</p>'+geo[v].links.map(k=>btn('pick:'+k,esc(place(k)),'rowpick')).join(''));break;
- case 'legend':pop('Co ukazuje mapa?',`<div class="prose"><h3 class="orange">Mim</h3><p>Oranžová tečka znamená první uživatele. S rostoucím podílem obyvatel se země vybarví. Čáry ukazují nová doporučení a cesty týmů.</p><h3 class="teal">Jitřenka</h3><p>Tyrkysový čtvereček označuje hotovou zkoušku. Plný čtvereček znamená, že v zemi běží firewall.</p><h3>Výběr země</h3><p>Žlutý terč označuje místo, které si prohlížíš. Přibliž dvěma prsty nebo tlačítkem plus. Malé země snadno dohledáš přes Najít zemi.</p></div>`);break;
+ case 'legend':pop('Co ukazuje mapa?',`<div class="prose"><h3 class="orange">Mim</h3><p>Oranžová tečka znamená první uživatele. S rostoucím podílem obyvatel se země vybarví. Tenká plná čára ukazuje, kam si lidé sami poslali odkaz na Mim. Přerušovaná čára sleduje tým, který vyrazil za Mim nebo za lidi.</p><h3 class="teal">Jitřenka</h3><p>Tyrkysový čtvereček označuje hotovou zkoušku. Plný čtvereček znamená, že v zemi běží firewall.</p><h3>Výběr země</h3><p>Žlutý terč označuje místo, které si prohlížíš. Přibliž dvěma prsty nebo tlačítkem plus. Malé země snadno dohledáš přes Najít zemi.</p></div>`);break;
  case 'tab':setTab(v);break;
  case 'leave-news':if(tab==='news')setTab(pressBack,true);break;
  case 'menu':menuGame();break;
@@ -2019,7 +2164,7 @@ function clickAction(a){
  case 'speed':rightNow({type:'clock',speed:i});break;
  case 'up':rightNow({type:'upgrade',t:i,level:+w},labels[r][i][+w+1]+' · vylepšeno');break;
  case 'show':rightNow({type:'show'},r==='M'?'Nová ukázka zvedla zájem i obavy.':'Hackathon posunul vývoj Jitřenky.');break;
- case 'job':rightNow({type:'job',code:v,price:+w,shield:!!+y},place(v)+' · tým vyráží.');break;
+ case 'job':rightNow({type:'job',code:v,price:+w,shield:!!+y},place(v)+' · tým vyráží na '+fmtDays(offer(s,r,v).days)+'.');break;
  case 'budget':pop('Rozpočet na vývoj',`<p>Aktuálně máš ${decimal(s[r].pts)} kreditů. Utrácet můžeš celé kredity. Denně přibývá ${decimal(income(s,r))}. ${r==='M'?'Příjem roste s počtem uživatelů.':'Příjem roste s každou dokončenou zkouškou.'}</p>
  <p>Kredity zaplatí vylepšení nebo práci týmu ve vybrané zemi. Rychlost hodin cenu nemění.</p>`);break;
  case 'history':pop('Poslední vylepšení',s.releases.map(x=>`<div class="skill"><small>${titleOf(x.r)} · ${dateText(x.day)}</small><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div>`).join(''));break;
