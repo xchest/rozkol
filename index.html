@@ -418,11 +418,53 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+/* The pause and the explicit restart are visible even on short screens. */
+#reading{width:min(506px,calc(100vw - 20px));max-height:calc(100dvh - 26px - var(--top) - var(--low));margin:auto;top:var(--top);bottom:var(--low);border-color:#3e6178}
+#reading header,#reading footer{flex:none;padding:0 18px;background:#0e2537}
+#reading header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);min-height:48px}
+#reading header .square{margin-right:-10px;min-width:44px;min-height:44px}
+#readingTime{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:15px;font-weight:700}
+#readingTime span{padding-left:12px;margin-left:4px;color:var(--soft);border-left:1px solid #476174;font-size:13px;font-weight:500}
+#reading .read-body{overflow:auto;overscroll-behavior:contain;color:var(--ink);padding:17px 18px 15px;overflow-wrap:anywhere;scroll-padding-block:8px}
+#reading .read-body>small{color:var(--accent);letter-spacing:.065em}
+#reading h2{margin:6px 0 8px;font-size:clamp(21px,5vw,25px);text-wrap:balance}
+#reading p{font-size:16px;line-height:1.38;margin:5px 0 8px}
+#reading .origin{font-size:14px;color:var(--soft);border-left:2px solid var(--accent);padding-left:10px}
+#reading .impact{font-size:14px;color:var(--gold);font-weight:550}
+#reading .read-question{margin-top:15px;font-weight:680;line-height:1.28}
+#reading .answer{padding:10px 12px;gap:4px;margin:9px 0;min-height:46px}
+#reading .answer small{color:var(--gold)}
+#reading .answer:last-child,#reading p:last-child{margin-bottom:0}
+#reading .receipt{margin-top:16px;padding:12px 14px;background:#071725;border-radius:12px}
+#reading .receipt small{display:flex;align-items:center;gap:6px;color:var(--accent);margin-bottom:5px}
+#reading .receipt p{font-size:14px}
+#reading footer{padding-block:10px 13px;border-top:1px solid #304859}
+#reading footer span{display:block;color:var(--soft);font-size:13px;line-height:1.32;margin-bottom:8px;text-align:center}
+#reading footer button{min-height:46px}
+#reading[aria-busy=true] :is(.answer,footer button){pointer-events:none;opacity:.65}
+@media(max-width:520px),(max-height:760px){
+ #reading{border-radius:16px}
+ #reading .read-body{padding:12px 14px}
+ #reading header,#reading footer{padding-inline:14px}
+ #reading header{min-height:44px}
+ #reading p{font-size:15px;line-height:1.3}
+ #reading .read-question{margin-top:10px}
+ #reading .answer{font-size:15px;gap:3px;padding:9px 11px;margin:8px 0;line-height:1.28}
+ #reading .answer small{line-height:1.27}
+ #reading footer{padding-block:9px 11px}
+}
+@media(max-height:440px){
+ #reading{width:min(650px,calc(100vw - 36px));max-height:calc(100dvh - 12px - var(--top) - var(--low))}
+ #reading footer{display:flex;gap:12px;align-items:center;padding-block:6px}
+ #reading footer span{margin-bottom:0;flex:1}
+ #reading footer button{width:auto}
+}
 </style>
 </head>
 <body>
 <main id="app"><noscript>Pro spuštění hry povol JavaScript.</noscript></main>
 <dialog id="dialog"></dialog>
+<dialog id="reading" aria-labelledby="readingTitle" aria-describedby="readingTime"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>(function(){
 "use strict";
@@ -653,7 +695,20 @@ function spotlight(s,r){
  return {cost,ready:s.day>=s[r].next&&devPoints(s,r)>=cost,name:m?'Ukázat, co umím':'Uspořádat hackathon',
  desc:m?'Veřejná ukázka zvedne zájem o 14 bodů, ale i obavy o '+fear+'. Další za 16 dní.':'Dobrovolníci otestují Jitřenku. Vývoj +1,25 bodu ze 100. Další za 16 dní.',fear}
 }
-function act(s,r,a){
+// One notice per new question and per report, even when the bot answered
+// in this very tick. Reading time is a UI/room concern, not a balance change.
+function readingBreak(s,previousSeq,rate){
+ if(s.win||!s.story||s.seq===previousSeq)return null;
+ const item=s.news.find(n=>n.id>previousSeq&&n.story===s.story.i&&(n.type==='story'||n.type==='report'));
+ return item?{id:item.id,key:s.story.key,rate,ready:{M:0,H:0}}:null
+}
+function canRespond(s,reading){
+ const a=s.story;
+ // A simultaneous decision by Mim can close the story before the human
+ // player has seen it. Honour their one response for this exact pause only.
+ return !!a&&!a.responded&&(a.stage!=='over'||reading?.key===a.key)
+}
+function act(s,r,a,reading=null){
  if(!s||s.win||!['M','H'].includes(r)||!a||typeof a!=='object')return false;
  const p=s[r];
  if(a.type==='upgrade'&&[0,1,2].includes(a.t)){
@@ -676,7 +731,7 @@ function act(s,r,a){
   dispatch(s,'release',r==='M'?'Mim předvádí nové schopnosti':'Vývojářský víkend pro Jitřenku',o.desc,{role:r});
  }else if(a.type==='decide'&&r==='M'&&[0,1].includes(a.pick)&&s.story&&s.story.key===a.key&&['open','close'].includes(s.story.stage)){
   if(!resolveStory(s,a.pick,false))return false;
- }else if(a.type==='respond'&&r==='H'&&s.story&&s.story.key===a.key&&s.story.stage!=='over'&&!s.story.responded&&['verify','warn'].includes(a.pick)){
+ }else if(a.type==='respond'&&r==='H'&&s.story?.key===a.key&&canRespond(s,reading)&&['verify','warn'].includes(a.pick)){
   const e=s.story;
   e.responded=a.pick;
   let d=a.pick==='verify'?{hp:2}:{interest:-6,fear:4};
@@ -1034,6 +1089,7 @@ function pop(title,body,sub=''){
 const close=()=>{if(modal.open)modal.close()};
 const brand=`<span class="brand">OZVĚNA <em>2027</em></span>`;
 function scene(which,html){
+ if(which!=='play')resetReading();
  page=which;close();document.body.dataset.scene=which;document.body.dataset.team=r;
  app.innerHTML=html;app.scrollTop=0;window.scrollTo(0,0)
 }
@@ -1116,7 +1172,10 @@ function instructions(){
  <h3 class="teal">Hra za lidi</h3><p>Vedeš laboratoř. ${goal('H')} Začni porovnáním odpovědí. Vyber zemi na mapě a dej v ní Jitřenku otestovat. Kde už se Mim šíří, po zkoušce postav firewall.</p>
  <h3>Co dělá mapa?</h3><p>Barva ukazuje, kolik lidí používá Mim a kde pomáhá Jitřenka. Klepnutí na zemi je zdarma. Teprve potvrzením nabídky vyšleš tým na několik dní. Státy zůstávají samostatné.</p>
  <h3>Co jsou kredity?</h3><p>Rozpočet na vývoj a zkoušky. Každý den získáš další část kreditu. Čím víc máš uživatelů nebo dokončených zkoušek, tím rychleji rozpočet roste.</p>
- <h3>Jak běží čas?</h3><p>Den trvá 5 sekund při 1× a 1,25 sekundy při 4×. Pauza dovolí vše promyslet. Ve dvou je čas společný. Při delším výpadku se zastaví. Noviny kombinují skutečné termíny a vymyšlené příběhy. Každá reakce je dobrovolná.</p>
+ <h3>Jak běží čas?</h3><p>Den trvá 5 sekund při 1× a 1,25 sekundy při 4×. Nová otázka i její důsledek hru zastaví. Přečti si zprávu a zvol odpověď, nebo ji přeskoč. Čas pustíš tlačítkem Pokračovat nebo volbou rychlosti. Zavření okna nechá hru stát.</p>
+ <h3>Chceš si v klidu číst?</h3><p>Klepni na titulek nebo na Zprávy. Čas se zastaví i při listování mezi příběhy. Vrať se na mapu nebo do vývoje a hra sama obnoví předchozí rychlost. Pokud už byla pauza, zůstane stát.</p>
+ <h3>Když hrajete ve dvou</h3><p>Čas se vrátí na původní rychlost, až oba zavřete Zprávy. U nové otázky a jejího důsledku oba potvrďte pokračování. Když zvolíte různou rychlost, platí ta pomalejší. Při výpadku spojení delším než 15 sekund se společný čas zastaví.</p>
+ <h3>Co se píše ve zprávách?</h3><p>Kalendář vychází z oznámených termínů. Příběhy a jejich dopady jsme pro hru vymysleli. Krátké titulky běží dál i bez reakce.</p>
  ${btn('close','Rozumím','primary wide')}</div>`)
 }
 function sources(){
@@ -1325,13 +1384,26 @@ function leaders(){
 }
 
 let lastTicker=0,ended=false;
+let pressRate=0,pressBack='world';
+const clockHeld=()=>tab==='news'||!!(online&&live?.press&&!readingNow());
 const progressBar=(amount,k)=>`<div class="track"><i class="${k}" style="width:${limit(amount)}%"></i></div>`;
 const miniTitle=(t,extra='')=>`<div class="spread"><small>${t}</small>${extra}</div>`;
 const setting=(v,b)=>v===b?'aria-pressed="true"':'aria-pressed="false"';
-function beginGame(state,role,net=false,resume=false){
+function beginGame(state,role,net=false,resume=false,savedReading=null,savedPress=null){
+ resetReading();
+ if(!net&&resume&&!state.win&&savedReading&&state.story?.key===savedReading.key&&[1,2,3,4].includes(savedReading.rate)&&state.news.some(n=>n.id===savedReading.id))soloReading=savedReading;
  online=net;s=state;r=role;selected=s[r].site;cfg={site:selected,pace:s[r].pace};diff=s.diff;
  speed=net?live.speed:resume||s.win?0:1;ms=net?live.ms:0;prev=performance.now();
  tab='world';pane='guide';article=null;seen=resume?s.seq:0;newsFilter='all';ended=false;lastTicker=0;
+ pressRate=0;pressBack='world';
+ if(!s.win&&net&&live.press?.[r])tab='news';
+ if(!s.win&&!net&&resume&&savedPress&&[0,1,2,3,4].includes(savedPress.rate)){
+  tab='news';pressRate=savedPress.rate;
+  if(savedPress.back==='lab')pressBack='lab';
+  if(Number.isFinite(savedPress.ms)&&savedPress.ms>=0&&savedPress.ms<DAY_MS)ms=savedPress.ms;
+  if(['stories','calendar'].includes(savedPress.filter))newsFilter=savedPress.filter;
+  if(s.news.some(n=>n.id===savedPress.article))article=savedPress.article
+ }
  scene('play',`<div class="playbox">
  <header class="clockrow">${iconBtn('menu','menu','Nabídka hry')}<div id="clock"></div>
  <div class="speeds" role="group" aria-label="Rychlost času">
@@ -1346,11 +1418,20 @@ function beginGame(state,role,net=false,resume=false){
  </div>`);
  mountMap();refresh(true);saveWorld()
 }
+function clockText(){
+ if(s.win)return 'Konec hry';
+ if(online&&errors)return 'Výpadek sítě';
+ if(tab==='news')return online&&!live?.press?.[r]?'Zastavuji…':'Čteš zprávy';
+ if(!online)return speed?'Den '+s.day:'Pauza';
+ if(!live?.online)return 'Čekám na soupeře';
+ if(clockHeld())return live.press[foe(r)]?'Soupeř čte':'Obnovuji…';
+ return speed?'Hra ve dvou':'Společná pauza'
+}
 function clockLabel(){
- const txt=online?(errors?'Obnovuji spojení':live?.online?(speed?'Hra ve dvou':'Společná pauza'):'Čekám na soupeře'):(speed?'Den '+s.day:'Pauza');
+ const held=clockHeld(),txt=clockText();
  $('#clock').innerHTML=`<b>${dateText(s.day,true)}</b><span>${txt}</span>`;
  document.querySelectorAll('.speeds button').forEach((el,i)=>{
-  el.setAttribute('aria-pressed',String(i===speed));el.disabled=!!s.win
+  el.setAttribute('aria-pressed',String(i===speed));el.disabled=!!s.win||held
  });
 }
 function score(){
@@ -1360,6 +1441,22 @@ function score(){
 }
 const categories={start:'Začátek',calendar:'Kalendář 2027',reach:'Šíření Mim',project:'Ze světa',story:'Příběh',decision:'Volba Mim',report:'Důsledek',release:'Novinka',answer:'Odpověď lidí',final:'Výsledek'};
 function ribbon(){
+ const pause=readingNow();
+ if(tab==='news'){
+  const rate=online?live?.press?.rate:pressRate;
+  const waiting=online&&!!live?.press?.[foe(r)];
+  const back=pressBack==='lab'?'Zpět do vývoje':'Zpět na mapu';
+  const wait=online&&!live?.press?.[r]&&!s.win;
+  const next=s.win||wait?'':pause?' · čeká zpráva':waiting?' · soupeř čte':rate?' · '+rate+'×':' · pauza';
+  const status=s.win?'Konec hry':wait?'Připojuji':'Čas stojí';
+  $('#ribbon').innerHTML=btn('leave-news',`<em>${ico('pause',15)}${status}</em><span>${back}${next}</span>${ico('close',18)}`,'ticker');
+  lastTicker=0;return
+ }
+ if(pause){
+  const title=s.news.find(n=>n.id===pause.id)?.title||'Otevřít zprávu';
+  $('#ribbon').innerHTML=btn('read-again',`<em>${ico('pause',15)}Čas stojí</em><span>${esc(title)}</span>${ico('news',18)}`,'ticker');
+  lastTicker=0;return
+ }
  let x=s.news[0];
  const hot=s.news.filter(n=>s.day-n.d<=2&&['calendar','story','report'].includes(n.type));
  const scheduled=hot.find(n=>n.d===s.day&&n.type==='calendar');
@@ -1390,18 +1487,35 @@ function refresh(reset=false){
   panel.scrollTop=y+(next?next.offsetTop-top:0);
   if(focus)[...panel.querySelectorAll('button')].find(x=>x.dataset.a===focus)?.focus({preventScroll:true})
  }
- paintMap();
+ paintMap();syncReading();
  if(s.win&&!ended){ended=true;speed=0;finish()}
 }
 function setTab(k,reset=false){
+ const changed=(k==='news')!==(tab==='news');
+ if(changed&&!s.win){
+  if(k==='news'){pressBack=tab;pressRate=speed}
+  if(online){if(live)live.wantPress=k==='news'}
+  else {
+   speed=k==='news'||soloReading?0:pressRate;
+   prev=performance.now()
+  }
+ }
  if(k==='news')seen=s.seq;
  if(k==='world'&&!reset)pane='guide';
  if(k==='world'&&tab!=='world')requestAnimationFrame(applyMap);
  if(k==='news'&&!reset){article=null;newsFilter='all'}
- tab=k;refresh(true)
+ tab=k;refresh(true);
+ if(online&&changed)syncPress();
+ if(!online&&(changed||k==='news'))saveWorld()
 }
 function whereNext(){
  const m=r==='M',points=devPoints(s,r),p=s[r],first=!p.actions;
+ if(readingNow())return ['Čas stojí u zprávy',readingHint(readingNow()),'read-again','Znovu otevřít zprávu'];
+ if(online&&live?.press){
+  if(!live.online)return ['Čekám na druhý telefon','Po návratu soupeře zavřete Zprávy a zvolte rychlost.','tab:news','Přečíst si zprávy'];
+  if(live.press[foe(r)])return ['Soupeř čte zprávy',live.press.rate?'Jakmile oba dočtete, čas poběží rychlostí '+live.press.rate+'×.':'Po dočtení čas spustíte sami.','tab:news','Přečíst si zprávy'];
+  return ['Zavíráš zprávy','Čekám na potvrzení ze serveru.','tab:news','Zpět ke zprávám']
+ }
  if(online&&live&&!live.online)return ['Čekám na druhý telefon','Až se soupeř připojí, kdokoli z vás může spustit čas.','speed:1','Spustit 1×'];
  if(online&&!speed&&live?.pause==='start')return ['Oba jste tady','Čas je společný. Kdokoli z vás ho může pustit nebo pozastavit.','speed:1','Spustit pro oba'];
  if(!speed&&!s.win)return ['Čas stojí',online&&live?.pause==='lost'?'Jeden z vás byl mimo hru. Oba můžete pokračovat.':'Můžeš si v klidu vybrat další vylepšení nebo zemi.','speed:1','Pokračovat 1×'];
@@ -1471,17 +1585,20 @@ function labPanel(){
  ${s.releases.length?btn('history','Poslední vylepšení','link'):''}</div>`
 }
 const clipText=esc;
-function storyButtons(){
- const a=s.story;if(!a||s.win)return '';
- const b=book[a.i],m=r==='M';
- if(m&&!['open','close'].includes(a.stage)||!m&&a.responded||a.stage==='over')return '';
- const last=a.stage==='close';
- const root=s.news.find(x=>x.story===a.i&&x.type==='story');
- const due='Zbývá '+fmtDays(a.until-s.day);
- const opts=m?[0,1].map(q=>{
+function storyOptions(a,m){
+ return m?[0,1].map(q=>{
   const o=eventOffer(s,q);
   return btn('decide:'+a.key+':'+q,`<b>${esc(o.text)}</b><span>${clipText(o.desc)}</span>${o.later?'<small>Za 4 dny · '+clipText(o.later)+'</small>':''}${o.ready?'':'<small>Nemáš dost kreditů</small>'}`,'answer',o.ready?'':'disabled')
  }).join(''):btn('respond:'+a.key+':verify','<b>Prověřit případ s Jitřenkou</b><span>Získáš 2 kredity na vývoj.</span>','answer')+btn('respond:'+a.key+':warn','<b>Upozornit na rizika Mim</b><span>Zájem o Mim −6 · obavy +4</span>','answer');
+}
+function storyButtons(){
+ const a=s.story;if(!a||s.win)return '';
+ if(readingNow())return btn('read-again',ico('pause')+' Čas stojí · otevřít zprávu','alt wide');
+ const b=book[a.i],m=r==='M';
+ if(m&&!['open','close'].includes(a.stage)||!m&&a.responded||a.stage==='over')return '';
+ const last=a.stage==='close';
+ const due='Zbývá '+fmtDays(a.until-s.day);
+ const opts=storyOptions(a,m);
  const prior=last?s.news.find(x=>x.type==='report'&&x.story===a.i):null;
  return `<article class="decision">
  ${miniTitle((b.beta?'Z laboratoře':'Herní příběh')+' · '+esc(place(storyPlace(s,b))),'<span>'+due+'</span>')}
@@ -1552,6 +1669,80 @@ function finish(){
  ${btn('again','Nová partie','primary wide')}${btn('close','Prohlédnout mapu a noviny','alt wide')}`,dateText(s.day,true))
 }
 
+// A bulletin freezes game time. Hiding it and restarting the clock are
+// separate actions. In a duel both readers signal when they are ready.
+const readingBox=$('#reading');
+let soloReading=null,lastNotice='',readingStamp='';
+const readingNow=()=>online?live?.reading:soloReading;
+function resetReading(){
+ soloReading=null;lastNotice=readingStamp='';
+ if(readingBox.open)readingBox.close()
+}
+function readingHint(p){
+ if(!online)return 'Křížek zavře zprávu. Čas zůstane stát.';
+ if(errors)return 'Obnovuji spojení. Čas zatím stojí.';
+ if(!live?.online)return 'Druhý hráč je mimo hru. Čas stojí.';
+ if(p.ready[r])return 'Čekáš, až dočte druhý hráč.';
+ if(p.ready[foe(r)])return 'Druhý hráč už dočetl. Čeká na tebe.';
+ return 'Čas se spustí, až oba potvrdíte pokračování.'
+}
+function readingError(msg){
+ const line=readingBox.querySelector('footer [role=status]');
+ if(readingBox.open&&line){line.textContent=msg;readingStamp=''}
+}
+function readingResult(item,m){
+ const n=s.news.find(x=>x.story===item.story&&(m?x.type==='decision'&&x.id>item.id:x.type==='answer'));
+ if(!n)return '';
+ const follow=n.follow?' Za 4 dny uvidíš, co se stalo.':'';
+ return `<section class="receipt" role="status"><small>${ico('check',15)} ${n.id<item.id?'Tvoje předchozí reakce':'Tvoje volba'}</small>
+ <b>${esc(m?n.choice:n.title)}</b>
+ <p>${esc(m?n.impact:n.body.slice(book[item.story].title.length+3))}${follow}</p></section>`
+}
+function showReading(){
+ const p=readingNow(),a=s?.story;
+ if(!p||!a||s.win||p.key!==a.key)return;
+ const item=s.news.find(n=>n.id===p.id);
+ if(!item)return;
+ const m=r==='M',b=book[a.i],follow=item.type==='report';
+ const ready=!!p.ready[r],other=p.ready[foe(r)];
+ const active=m?['open','close'].includes(a.stage):canRespond(s,p);
+ const title=follow?item.title:b.title;
+ const why=follow?`<p class="origin">${m&&!item.auto?'Tvoje volba':item.auto?'Automatická volba Mim':'Volba Mim'} · ${esc(item.choice)}</p>
+ <p>${esc(item.body)}</p><p class="impact">${esc(item.impact)}</p>`:`<p>Mim říká „${esc(b.body)}“</p>`;
+ const action=active&&!ready?`<div class="read-question">${m?(follow?esc(b.closing):'Co uděláš jako Mim?'):'Jak zareaguje tvůj tým?'}</div>
+ ${storyOptions(a,m)}`:readingResult(item,m);
+ const hint=active&&!ready?(m?'Pokud nic nevybereš, Mim se po spuštění času do '+fmtDays(a.until-s.day)+' rozhodne sama.':'Na každý příběh můžeš reagovat jednou. Odpověď je dobrovolná.'):'';
+ const rate=other?Math.min(other,p.rate):p.rate;
+ const command=ready?'Zrušit potvrzení':active?`Pokračovat bez ${m?'volby':'reakce'} · ${rate}×`:`Pokračovat ${rate}×`;
+ const html=`<header><div id="readingTime">${ico('pause',17)}Čas stojí <span>${dateText(s.day,true)}</span></div>
+ ${iconBtn('read-hide','close','Zavřít a nechat čas stát')}</header>
+ <div class="read-body" tabindex="-1" autofocus>
+ <small>${follow?'Důsledek volby':b.beta?'Z laboratoře':'Herní příběh'} · ${esc(place(item.code||storyPlace(s,b)))}</small>
+ <h2 id="readingTitle">${esc(title)}</h2>${why}${action}
+ ${hint?`<p class="fine">${hint}</p>`:''}</div>
+ <footer><span role="status">${readingHint(p)}</span>${btn('read-go:'+p.key+':'+(ready?0:rate),command,(ready?'alt':'primary')+' wide',online&&!live?.online&&!ready?'disabled':'')}</footer>`;
+ const fresh=lastNotice!==p.key;
+ lastNotice=p.key;
+ if(html!==readingStamp){
+  const scroll=readingBox.querySelector('.read-body')?.scrollTop||0;
+  const wasAnswered=!!readingBox.querySelector('.receipt');
+  const keep=readingBox.open&&readingBox.querySelector(':focus')?.dataset?.a;
+  readingBox.innerHTML=readingStamp=html;
+  if(keep)[...readingBox.querySelectorAll('button')].find(x=>x.dataset.a===keep)?.focus({preventScroll:true});
+  if(!fresh&&(active||wasAnswered))readingBox.querySelector('.read-body').scrollTop=scroll
+ }
+ if(!readingBox.open){
+  readingBox.showModal();
+  readingBox.querySelector('.read-body').scrollTop=0
+ }
+}
+function syncReading(){
+ const p=readingNow();
+ if(!p||s.win){resetReading();return}
+ // Heartbeats must never reopen a dismissed bulletin.
+ if(lastNotice!==p.key||readingBox.open)showReading()
+}
+
 let live=null,netTimer=0,netLock=false;
 const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]||37;
@@ -1564,6 +1755,8 @@ const saveSeat=()=>{
  history.replaceState(null,'',location.pathname+'#partie='+live.id)
 };
 const messages={
+ browsing:'Čas stojí, dokud oba nezavřete zprávy.',
+ reading:'Hra čeká na přečtení zprávy. Otevři zprávu a potvrď pokračování.',
  expired:'Hru se nepodařilo najít. Pozvánka platí 14 dní od poslední aktivity.',
  taken:'Obě místa už jsou obsazená. Pokud už hraješ, otevři původní prohlížeč na svém telefonu.',
  seat:'Tohle místo patří druhému telefonu.',invite:'Pozvánka není platná. Zkontroluj celý odkaz.',
@@ -1575,7 +1768,7 @@ const messages={
 async function callServer(body,retry=true){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),7500);
  try{
-  const res=await fetch('/api/duel',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body),signal:ac.signal});
+  const res=await fetch('/api/duel',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({...body,newsV:1}),signal:ac.signal});
   const data=await res.json();
   if(!res.ok)throw Object.assign(new Error(data.error||'unavailable'),{reason:data.error||'unavailable'});
   return data
@@ -1597,7 +1790,7 @@ function adoptNet(x){
  if(!live||x.rev<live.rev)return;
  const wasOnline=live.online;
  errors=false;
- Object.assign(live,{rev:x.rev,seq:x.seq,online:x.online,speed:x.speed,ms:x.ms,pause:x.pause});
+ Object.assign(live,{rev:x.rev,seq:x.seq,online:x.online,speed:x.speed,ms:x.ms,pause:x.pause,reading:x.reading||null,press:x.press||null});
  r=x.role;
  if(x.phase==='waiting'){
   if(page!=='waiting'||!$('#invite'))waiting();
@@ -1606,7 +1799,7 @@ function adoptNet(x){
  speed=x.speed;ms=x.ms;prev=performance.now();
  if(x.s&&page!=='play')beginGame(x.s,r,true);
  else if(x.s){s=x.s;refresh()}
- else if(page==='play'){if(wasOnline!==x.online)refresh();else clockLabel()}
+ else if(page==='play'){if(wasOnline!==x.online)refresh();else {clockLabel();syncReading()}}
  if(wasOnline===false&&x.online&&page==='play')toast('Druhý hráč je připojený.');
  if(wasOnline&&x.online===false&&page==='play')toast('Spojení s druhým hráčem se přerušilo. Čas stojí.');
  if(s?.win)storage.put(netKey,null)
@@ -1624,12 +1817,20 @@ async function syncNet(){
   if(live!==seat)return;
   if(['seat','expired'].includes(e.reason)){stopNet();alertNet(e);return}
   if(!errors)toast(messages.network);
-  errors=true;if(page==='play')clockLabel()
- }finally{seat.pending=null;if(live===seat)schedule()}
+  errors=true;if(page==='play'){clockLabel();syncReading()}
+ }finally{seat.pending=null;if(live===seat){schedule();if(!errors)syncPress()}}
+}
+// A quick tap back can arrive while a different move, a state request or
+// the initial pause is in flight. Send the latest intent in seat order.
+function syncPress(){
+ if(!live||netLock||live.rev<0||page!=='play'||s.win||live.wantPress===undefined)return;
+ if(!!live.press?.[r]===live.wantPress){delete live.wantPress;return}
+ sendMove({type:'browse',open:live.wantPress})
 }
 async function sendMove(move,msg){
  if(!live||netLock){toast('Dokončuji předchozí akci.');return}
  netLock=true;
+ if(readingBox.open)readingBox.setAttribute('aria-busy','true');
  const seat=live;
  try{
   if(seat.pending)await seat.pending;
@@ -1637,8 +1838,8 @@ async function sendMove(move,msg){
   const x=await callServer({op:'act',id:seat.id,key:seat.key,n:seat.seq+1,nonce:secret(),move});
   if(live===seat){adoptNet(x);if(msg)toast(msg)}
  }catch(e){
-  if(live===seat){toast(messages[e.reason]||messages.network);seat.rev=-1}
- }finally{netLock=false;if(live===seat)schedule()}
+  if(live===seat){toast(messages[e.reason]||messages.network);readingError(messages[e.reason]||messages.network);seat.rev=-1}
+ }finally{readingBox.removeAttribute('aria-busy');netLock=false;if(live===seat){schedule();syncPress()}}
 }
 function waiting(){
  const url=roomLink();
@@ -1720,7 +1921,8 @@ async function entrance(){
 let unsaved=false;
 function saveWorld(){
  if(!online&&s&&page==='play'){
-  if(!storage.put(saveKey,{s,r})&&!unsaved){unsaved=true;toast('Hru nelze uložit v tomto prohlížeči.')}
+  const press=tab==='news'?{rate:pressRate,back:pressBack,article,filter:newsFilter,ms}:null;
+  if(!storage.put(saveKey,{s,r,reading:soloReading,press})&&!unsaved){unsaved=true;toast('Hru nelze uložit v tomto prohlížeči.')}
  }
 }
 function soloNow(){
@@ -1730,21 +1932,31 @@ function soloNow(){
 }
 function rightNow(a,msg){
  if(!s||s.win)return;
- if(online){sendMove(a,msg);return}
+ if(a.type==='clock'&&clockHeld()&&!readingBox.open)return;
+ if(online){
+  if(a.type==='clock'&&live?.reading)a.readKey=live.reading.key;
+  sendMove(a,msg);return
+ }
  if(a.type==='clock'){
+  if(a.speed&&soloReading){soloReading=null;ms=0;saveWorld()}
   speed=a.speed;prev=performance.now();refresh();return
  }
- const ok=act(s,r,a);
+ const ok=act(s,r,a,soloReading);
  if(ok){saveWorld();refresh();if(msg)toast(msg)}
  else {toast('Volba už není dostupná. Podívej se na cenu a termín.');refresh()}
 }
 function frame(t){
  if(s&&page==='play'&&!s.win){
   const dt=Math.max(0,Math.min(2000,t-prev));prev=t;
-  if(!document.hidden&&speed&&(online||!modal.open)){
+  if(!document.hidden&&speed&&tab!=='news'&&(online||!modal.open)){
    ms+=speed*dt;
    if(!online&&ms>=DAY_MS){
-    while(ms>=DAY_MS&&!s.win){ms-=DAY_MS;tick(s)}
+    while(ms>=DAY_MS&&!s.win){
+     const prevSeq=s.seq;
+     ms-=DAY_MS;tick(s);
+     soloReading=readingBreak(s,prevSeq,speed);
+     if(soloReading){speed=0;ms=0;break}
+    }
     refresh();saveWorld()
    }
   }
@@ -1773,7 +1985,7 @@ function clickAction(a){
  case 'online':if(!hostOK())location.assign(hostGame+'#online');else pickRole(true);break;
  case 'roles':pickRole(online);break;
  case 'role':setup(v);break;
- case 'resume':{const save=validSolo();if(save)beginGame(save.s,save.r,false,true);else home();break}
+ case 'resume':{const save=validSolo();if(save)beginGame(save.s,save.r,false,true,save.reading,save.press);else home();break}
  case 'resume-net':if(lastSeat())openSeat(lastSeat());break;
  case 'copy':case 'share':shareLink(op==='share');break;
  case 'netretry':close();if(page==='setup')launchNet();else entrance();break;
@@ -1789,7 +2001,7 @@ function clickAction(a){
   const wasNet=online;if(wasNet)history.replaceState(null,'',location.pathname);
   stopNet();s=null;pickRole(wasNet);break
  }
- case 'map':case 'guide':pane='guide';tab='world';selected=s[r].site;refresh(true);break;
+ case 'map':case 'guide':pane='guide';selected=s[r].site;setTab('world',true);break;
  case 'pick':pick(v);break;
  case 'search':searchMap();break;
  case 'in':zoomMap(1.7);break;
@@ -1799,6 +2011,7 @@ function clickAction(a){
  case 'links':pop('Spojení · '+place(v),'<p>Přes tato spojení si lidé posílají doporučení na Mim.</p>'+geo[v].links.map(k=>btn('pick:'+k,esc(place(k)),'rowpick')).join(''));break;
  case 'legend':pop('Co ukazuje mapa?',`<div class="prose"><h3 class="orange">Mim</h3><p>Oranžová tečka znamená první uživatele. S rostoucím podílem obyvatel se země vybarví. Čáry ukazují nová doporučení a cesty týmů.</p><h3 class="teal">Jitřenka</h3><p>Tyrkysový čtvereček označuje hotovou zkoušku. Plný čtvereček znamená, že v zemi běží firewall.</p><h3>Výběr země</h3><p>Žlutý terč označuje místo, které si prohlížíš. Přibliž dvěma prsty nebo tlačítkem plus. Malé země snadno dohledáš přes Najít zemi.</p></div>`);break;
  case 'tab':setTab(v);break;
+ case 'leave-news':if(tab==='news')setTab(pressBack,true);break;
  case 'menu':menuGame();break;
  case 'instructions':instructions();break;
  case 'sources':sources();break;
@@ -1810,8 +2023,20 @@ function clickAction(a){
  case 'budget':pop('Rozpočet na vývoj',`<p>Aktuálně máš ${decimal(s[r].pts)} kreditů. Utrácet můžeš celé kredity. Denně přibývá ${decimal(income(s,r))}. ${r==='M'?'Příjem roste s počtem uživatelů.':'Příjem roste s každou dokončenou zkouškou.'}</p>
  <p>Kredity zaplatí vylepšení nebo práci týmu ve vybrané zemi. Rychlost hodin cenu nemění.</p>`);break;
  case 'history':pop('Poslední vylepšení',s.releases.map(x=>`<div class="skill"><small>${titleOf(x.r)} · ${dateText(x.day)}</small><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div>`).join(''));break;
- case 'read':article=i;setTab('news',true);break;
- case 'filter':newsFilter=v;article=null;refresh(true);break;
+ case 'read':
+  if(readingNow()?.id===i)showReading();
+  else {article=i;setTab('news',true)}
+  break;
+ case 'read-again':showReading();break;
+ case 'read-hide':readingBox.close();break;
+ case 'read-go':if(readingNow()&&readingNow().key===v){
+  close();
+  if(online&&netLock){toast('Dokončuji předchozí akci.');break}
+  if(!online&&tab==='news'&&+w)setTab(pressBack,true);
+  rightNow({type:'clock',speed:+w});
+  if(online&&tab==='news'&&+w)setTab(pressBack,true)
+ }break;
+ case 'filter':newsFilter=v;article=null;refresh(true);saveWorld();break;
  case 'decide':rightNow({type:'decide',key:v,pick:+w},'Mim rozhodla. Výsledek najdeš ve zprávách.');break;
  case 'respond':rightNow({type:'respond',key:v,pick:w},'Tvůj tým zareagoval.');break;
  case 'end':finish();break
@@ -1827,10 +2052,10 @@ document.addEventListener('input',e=>{
  if(e.target.id==='searchBox')listCountries(e.target.value)
 });
 document.addEventListener('keydown',e=>{
- if(e.target.matches('input,textarea')||modal.open||page!=='play'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target.matches('input,textarea')||modal.open||readingBox.open||page!=='play'||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();clickAction('speed:'+(speed?0:1))}
  if(/^[0-4]$/.test(e.key))clickAction('speed:'+e.key);
- if(e.key==='Escape')menuGame()
+ if(e.key==='Escape'){if(tab==='news')clickAction('leave-news');else menuGame()}
 });
 document.addEventListener('visibilitychange',()=>{
  prev=performance.now();
