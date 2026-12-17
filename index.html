@@ -39,11 +39,11 @@ b,strong{font-weight:680}
 .square{min-width:42px;min-height:42px;color:var(--soft)}
 .soft,.search,.chip{border:1px solid #7295b055;min-height:38px;padding:8px 13px;background:#0a1a29dd;color:#e3eff8;font-size:14px}
 .link{color:var(--accent);font-size:14px;min-height:36px;font-weight:600;gap:5px}
-.quiet{color:var(--soft);font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.quiet{color:var(--soft);font-size:14px;display:inline-flex;gap:6px;align-items:center;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#95afc488}
 .primary,.alt,.buy{min-height:50px;padding:12px 18px;font-size:16px;font-weight:700}
 .primary{color:#091623;background:var(--accent);box-shadow:inset 0 1px 0 #fff6}
 .alt{background:#102536f2;border:1px solid #436177;color:#eff8ff}
-.primary:disabled,.buy:disabled{background:#1b3042;color:#bfd0de;opacity:.88;box-shadow:none;border-color:transparent}
+.primary:disabled,.buy:disabled{background:#182d3f;color:#d6e4ef;opacity:1;box-shadow:none;border:1px solid #335066}
 .wide{display:flex;width:100%}
 .wide+.wide{margin-top:10px}
 .spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -87,6 +87,8 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .rolecopy h2 svg{color:var(--tint)}
 .rolecopy p{font-size:16px;line-height:1.44;font-weight:450;margin-bottom:16px}
 .rolecopy strong{color:var(--tint);margin-top:auto;line-height:1.36;font-weight:610}
+.rolecta{margin-top:14px;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;padding:7px 14px;border-radius:10px;font-size:14px;font-weight:680;color:var(--tint);background:color-mix(in srgb,var(--tint) 12%,#071521);border:1px solid color-mix(in srgb,var(--tint) 45%,#223b4d)}
+.rolecard:focus-visible{border-color:var(--tint);outline:2px solid var(--tint);outline-offset:2px}
 .setupbody{flex:1;display:grid;grid-template-columns:minmax(0,1.99fr) minmax(338px,1fr);align-content:center;gap:clamp(22px,3vw,50px);padding:28px max(var(--lr),2vw) calc(28px + var(--low))}
 .intro{margin:0 0 18px}
 .choose,.config{min-width:0;align-self:center}
@@ -102,9 +104,10 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .options{margin:18px 0}
 #pace{width:100%;margin:4px 0 0;accent-color:var(--accent);height:32px;cursor:pointer}
 #trade{min-height:3em;margin:0}
-.month{display:flex;align-items:center;justify-content:center;min-height:32px;margin-top:3px;color:var(--soft);font-size:14px}
-.month .link{min-height:36px;color:var(--soft)}
-.month+.launch{margin-top:5px}
+.month{display:flex;align-items:center;justify-content:center;min-height:34px;margin-top:4px;color:var(--soft);font-size:14px}
+.month .link{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid #2e4c63;background:#0a1d2d;color:var(--soft)}
+.month .link:hover,.month .link:focus-visible{border-color:#5a829e;color:var(--ink)}
+.month+.launch{margin-top:12px}
 .difficulty{display:grid;grid-template-columns:1fr 1.15fr 1fr;background:#020f1a;border-radius:12px;padding:4px;gap:3px}
 .difficulty button{min-height:40px;color:var(--soft);font-size:15px}
 .chip[aria-pressed=true],.difficulty [aria-pressed=true],.filters [aria-pressed=true]{color:var(--ink);background:#243e52;border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
@@ -123,31 +126,63 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .window{min-width:0;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;grid-row:2;background:radial-gradient(ellipse at center,#0a2335,#051320 76%)}
 .planet{position:absolute;left:0;top:0;width:1200px;height:640px;transform-origin:0 0;background:var(--atlas) center/100% 100% no-repeat}
 .planet svg{position:absolute;inset:0;width:100%;height:100%}
-.land path{stroke:#a8cee28a;stroke-width:var(--sw);cursor:pointer;stroke-linejoin:round;transition:fill .48s}
+.land path{stroke:#bfe4f7b8;stroke-width:var(--sw);cursor:pointer;stroke-linejoin:round;transition:fill .48s}
 .land path.tested{stroke:var(--ice);stroke-width:calc(var(--sw)*2.1)}
+.land path.wall-ready{stroke:#8ff7eb;stroke-width:calc(var(--sw)*2.4);stroke-dasharray:calc(var(--sw)*4) calc(var(--sw)*2.5)}
 .land path.wall{stroke:var(--ice);stroke-width:calc(var(--sw)*3.1)}
-.land path.chosen{stroke:#ffe499;stroke-width:calc(var(--sw)*2.5)}
+.land path.chosen{stroke:#fff3c4;stroke-width:calc(var(--sw)*3.2);filter:drop-shadow(0 0 3px #ffdf92cc)}
+.land path.peek{stroke:#ffe8a3;stroke-width:calc(var(--sw)*3);fill:#fff0a452!important;filter:drop-shadow(0 0 4px #ffdf92bb)}
 .fx{pointer-events:none;overflow:visible}
 .usermark{fill:#ff7f3f;stroke:#ffdd9c;stroke-width:var(--sw)}
 .base{fill:#031c29;stroke:var(--ice);stroke-width:calc(var(--sw)*3)}
+.base.ready{fill:#0c3b4c;stroke:#96fff3;stroke-width:calc(var(--sw)*3.2)}
 .base.shielded{fill:var(--ice);stroke:white}
+.base-dot{fill:#96fff3}
 .cursor{fill:none;stroke-width:1.75;color:#ffdf87;stroke:currentColor;filter:drop-shadow(0 1px 2px #050709)}
 .cursor circle:first-child{animation:pulse 2.4s ease-in-out infinite}
-.route{fill:none;stroke:var(--tint);stroke-width:1.65;stroke-dasharray:6 6;vector-effect:non-scaling-stroke;animation:travel 1.3s linear infinite}
+.fx-pulse{fill:none;stroke:var(--gold);pointer-events:none}
+.fx-pulse.fx-M{stroke:var(--fire)}
+.fx-pulse.fx-H{stroke:var(--accent)}
+.fx-pulse.fx-wall{stroke:var(--ice)}
+.fx-pulse circle:first-child{stroke-width:2;animation:fxPulse 1.6s ease-out infinite}
+.fx-pulse circle:last-child{stroke-width:1.2;opacity:.5;stroke-dasharray:4 3;animation:fxPulse 1.6s ease-out .35s infinite}
+.fx-pulse.is-fresh{filter:drop-shadow(0 0 5px currentColor)}
+.fx-pulse.is-fresh circle:first-child{stroke-width:3;animation:fxPulseFresh 1.35s ease-out infinite}
+.fx-pulse.is-fresh circle:last-child{stroke-width:1.8;opacity:.75;animation:fxPulseFresh 1.35s ease-out .3s infinite}
+.fx-badge{pointer-events:none}
+.fx-badge rect{fill:#051320eb;stroke:var(--gold);stroke-width:1.2}
+.fx-badge text{fill:var(--gold);font-size:10.5px;font-weight:700;font-family:inherit}
+.fx-badge.fx-M rect{stroke:var(--fire)}
+.fx-badge.fx-M text{fill:#ffbb90}
+.fx-badge.fx-H rect{stroke:var(--accent)}
+.fx-badge.fx-H text{fill:#8bf5e7}
+.fx-badge.fx-wall rect{stroke:var(--ice)}
+.fx-badge.fx-wall text{fill:#b7fff6}
+.fx-badge.is-fresh rect{stroke-width:1.6;filter:drop-shadow(0 0 4px #000a)}
+@keyframes fxPulse{0%{transform:scale(.65);opacity:.95}100%{transform:scale(1.45);opacity:0}}
+@keyframes fxPulseFresh{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.hq{fill:none;stroke:var(--accent);opacity:.62;pointer-events:none}
+.hq circle:first-child{stroke-width:1.4}
+.hq circle:last-child{stroke-width:1;opacity:.45;stroke-dasharray:3 3}
+.route{fill:none;stroke:var(--tint);stroke-width:2.6;stroke-dasharray:8 5;stroke-linecap:round;opacity:.95;vector-effect:non-scaling-stroke;animation:travel 1.05s linear infinite;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--tint) 55%,transparent))}
+.route.M.team{--tint:#ffd166;stroke-width:3;stroke-dasharray:10 5;filter:drop-shadow(0 0 3px #ffd16688)}
 .pointer{position:absolute;pointer-events:none;z-index:2;border-radius:6px;background:#04101fef;box-shadow:0 2px 6px #0005;padding:4px 8px;font-size:13px;font-weight:650}
 .pointer:empty{display:none}
-.maplabel{position:absolute;pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(70%,275px);padding:4px 9px;background:#05121ef2;color:var(--gold);font-size:clamp(12px,1vw,15px);font-weight:680;border:1px solid #e8c36799;border-radius:6px;box-shadow:0 2px 6px #0007;line-height:1.26}
+.maplabel{position:absolute;pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(70%,275px);padding:3px 8px;background:#05121ef2;color:var(--gold);font-size:clamp(11.5px,.95vw,14px);font-weight:680;border:1px solid #e8c36799;border-radius:6px;box-shadow:0 2px 6px #0007;line-height:1.22}
 .maplabel.populated{border-color:#ff8c56d9;color:#ffbb90}.maplabel.secure{border-color:#3eecdb99;color:#71f6e5}
 .window:has(.pointer:not(:empty)) .maplabel{opacity:.16}
-.maptools,.legend{display:flex;align-items:center;gap:12px;padding:12px 14px;justify-content:space-between}
+.maptools,.legend{display:flex;align-items:center;gap:12px;padding:8px 14px;justify-content:space-between}
 .maptools{grid-row:1;border-bottom:1px solid #24435955}
 .maptip{color:var(--soft);font-size:14px}
-.legend{grid-row:3;justify-content:center;gap:18px;font-size:14px;color:var(--soft);padding:4px}
+.legend{grid-row:3;justify-content:center;flex-wrap:nowrap;white-space:nowrap;gap:6px 18px;font-size:14px;color:var(--soft);padding:4px 12px}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .flame:before,.safe:before{content:"";width:9px;height:9px;background:var(--fire);border-radius:50%}
 .safe:before{background:none;border-radius:1px;border:2px solid var(--ice);width:8px;height:8px}
-.legend .link{min-width:34px;color:var(--soft)}
-.zoom{position:absolute;display:flex;flex-direction:column;right:9px;bottom:51px;border-radius:10px;overflow:hidden;border:1px solid #5b7d92;background:#071929e8}
+.leg-ref:before{content:"";width:28px;height:2px;background:var(--fire);opacity:.92;border-radius:1px}
+.leg-team:before{content:"";width:32px;height:3px;background:repeating-linear-gradient(to right,var(--accent) 0 7px,transparent 7px 12px);border-radius:1px}
+body[data-team=M] .leg-team:before{background:repeating-linear-gradient(to right,#ffd166 0 7px,transparent 7px 12px)}
+.legend .link{min-width:30px;min-height:30px;color:var(--soft);flex-shrink:0}
+.zoom{position:absolute;display:flex;flex-direction:column;right:9px;bottom:46px;border-radius:10px;overflow:hidden;border:1px solid #5b7d92;background:#071929e8}
 .choosing .zoom{bottom:12px}
 .zoom button{min-width:39px;min-height:40px;color:var(--ink);border-radius:0}
 .zoom button+button{border-top:1px solid #345266}
@@ -161,7 +196,7 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .speeds button{border:1px solid var(--line);border-radius:9px;color:#c9ddeb;min-width:54px;height:42px}
 .speeds [aria-pressed=true]{color:#04131f;background:var(--accent);border-color:transparent}
 .speeds button:first-child[aria-pressed=true]{background:var(--gold)}
-.daytrack{height:2px;background:var(--accent);position:absolute;bottom:0;left:0;right:0;transform-origin:left;transform:scaleX(0);opacity:.88}
+.daytrack{height:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 65%,transparent) 0%,var(--accent) 75%,var(--gold) 100%);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 60%,transparent);position:absolute;bottom:0;left:0;right:0;transform-origin:left;transform:scaleX(0);opacity:.96}
 .score{display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:13px max(var(--lr),2.5vw) 15px;border-bottom:1px solid var(--line)}
 .meter{flex-direction:column;justify-content:center;align-items:stretch;gap:8px}
 .meter>div:first-child{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:5px}
@@ -171,9 +206,12 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .meter i{color:var(--faint);font-weight:480}
 .track{height:6px;overflow:hidden;background:#24394d;border-radius:10px;width:100%}
 .track>i{background:var(--tint);display:block;height:100%;border-radius:10px;transition:width .38s;min-width:1px}
+#score .track{height:7px;background:#1a2f42;border:1px solid #2e4b64}
+#score .track>i{min-width:4px;box-shadow:0 0 8px color-mix(in srgb,var(--tint) 65%,transparent)}
 .bulletin{background:#10273a;border-bottom:1px solid #305063}
 .ticker{min-height:49px;display:flex;width:100%;text-align:left;padding:9px max(var(--lr),2.5vw);gap:14px}
-.ticker em{color:var(--gold);font-size:13px;letter-spacing:.045em;font-weight:670;display:flex;align-items:center;gap:8px;text-transform:uppercase;flex-shrink:0}
+.ticker.is-hot{background:#173349;box-shadow:inset 3px 0 0 var(--gold)}
+.ticker em{color:var(--gold);font-size:13px;letter-spacing:.045em;font-weight:670;display:flex;align-items:center;gap:8px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
 .ticker span{border-left:1px solid #406076;padding-left:14px;margin-right:auto;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:560}
 .ticker>svg{color:#add0e2}
 @media(prefers-reduced-motion:no-preference){.ticker span{animation:appearHeadline .24s ease-out}}
@@ -185,15 +223,22 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 #nav{display:grid;grid-template-columns:.9fr 1.15fr 1.18fr;grid-row:1;border-bottom:1px solid var(--line);background:#061421}
 #nav button{position:relative;min-height:57px;gap:6px;font-size:15px;color:var(--soft)}
 #nav [aria-pressed=true]{color:var(--accent);background:#13293b;box-shadow:inset 0 -3px var(--accent)}
-#nav em{display:inline-block;padding:2px 5px;color:var(--ink);font-size:13px;border-radius:5px;background:#28445d}
+#nav em{display:inline-flex;align-items:center;gap:2px;padding:2px 5px;color:var(--ink);font-size:13px;border-radius:5px;background:#28445d}
 #nav .badge{background:var(--gold);color:#11202c}
 .panelbox{padding:21px 22px calc(24px + var(--low));font-size:15px;overflow-wrap:anywhere}
-.panelbox h2{margin-bottom:6px}
+.panelbox h2{margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.delta-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:normal;line-height:1.3;white-space:nowrap;vertical-align:middle}
+.delta-badge.is-pos{background:#12382b;color:#72f1b8;border:1px solid #2a7e5c}
+.delta-badge.is-neg{background:#3a1d1c;color:#ff9b8a;border:1px solid #7e3733}
 .panelbox h2 em{font-size:14px;letter-spacing:normal;color:var(--accent);font-weight:550;white-space:nowrap}
 .panelbox .spread h2{margin:0}
 .panelbox .goal{color:#e2eef5;font-size:16px}
+.panelbox .goal.hstate{margin-top:-2px;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.country .country-tip{margin:4px 0 8px;font-size:13px;line-height:1.3}
 .statline{font-size:14px;color:var(--soft);margin:7px 0}
 .statline b{color:var(--ink)}
+.milestone .spread{gap:8px;align-items:baseline}
+.milestone .track{height:4px;margin-top:4px}
 .guide{margin-top:17px;padding-top:16px;border-top:1px solid var(--line)}
 .guide>b{font-size:18px;font-weight:650}
 .guide p{margin:5px 0 15px}
@@ -203,10 +248,26 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .skill h3,.skill>b{margin-top:4px;display:block}
 .skill p{margin:6px 0 10px}
 .skill:last-child{padding-bottom:0}
+.lvlwrap{display:inline-flex;align-items:center;gap:6px}
+.lvlnum{font-size:11.5px;font-weight:700;color:var(--soft);letter-spacing:.02em}
 .levels{display:flex;gap:3px}
 .levels i{width:12px;border-radius:2px;height:5px;background:#315066}.levels i.done{background:var(--accent)}
 .buy{min-height:44px;background:color-mix(in srgb,var(--accent) 12%,#081826);color:var(--accent);padding:9px 16px;font-size:15px;border:1px solid color-mix(in srgb,var(--accent) 54%,#142b3c);width:100%}
+.labbox.panelbox{padding:8px 20px calc(10px + var(--low))}
+.labbox .spread .link{min-height:24px;padding:2px 6px;font-size:13px}
 .labbox .track{height:4px}
+.labbox h2{margin-bottom:2px;font-size:20px;line-height:1.15}
+.labbox>p{margin:2px 0 3px;font-size:12.5px;line-height:1.22}
+.labbox .statline{margin:2px 0 4px;font-size:12px}
+.labbox .skill{padding:3px 0}
+.labbox .skill-once{margin-top:4px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--accent) 42%,#243d50);border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,#081826)}
+.once-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,#0b1c2b);border:1px solid color-mix(in srgb,var(--accent) 45%,#243d50);color:var(--accent);font-size:10.5px;margin-bottom:2px}
+.labbox .skill h3{margin-top:0;font-size:14px;line-height:1.18}
+.labbox .skill p{margin:1px 0 3px;font-size:12px;line-height:1.18}
+.labbox .buy{min-height:28px;padding:3px 10px;font-size:12.5px}
+.labbox .buy:not(:disabled){color:#091623;background:var(--accent);border-color:transparent;box-shadow:inset 0 1px 0 #fff6}
+.labbox .buy.once:not(:disabled){background:color-mix(in srgb,var(--accent) 18%,#0b1d2c);color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+.labbox .buy:disabled{background:#142838;color:#cddde9;opacity:1;border:1px solid #2d485d;box-shadow:none}
 .filters{display:flex;gap:6px;margin:12px 0}
 .filters button{flex:auto}
 .decision{margin:10px 0 16px;padding:15px;border:1px solid #3e617a;background:#10293e;border-radius:14px}
@@ -218,6 +279,48 @@ body[data-scene=role],body[data-scene=setup],body[data-scene=waiting]{background
 .answer b,.rowpick svg{color:var(--accent)}
 .answer span,.headline span{color:var(--soft);font-size:14px}
 .answer small,.rowpick small{font-size:13px;letter-spacing:0;text-transform:none;font-weight:480}
+.answer i.pos{color:#6af2c8;font-weight:650}
+.answer i.neg{color:#ff9b67;font-weight:650}
+.actlist{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.linkchips{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.linkchips>small{display:block;color:var(--soft);font-size:12px;margin-bottom:6px}
+.chiplist{display:flex;flex-wrap:wrap;gap:5px}
+.linkchip{min-height:30px;padding:3px 7px;font-size:12px;border-radius:999px;border:1px solid #35566e;background:#081927;color:var(--ink);display:inline-flex;align-items:center;gap:4px;transition:border-color .15s,background .15s}
+.linkchip:hover,.linkchip:focus-visible{border-color:#6ca4c8;background:#0f273b}
+.linkchip .chiparr{color:var(--soft);font-size:14px;line-height:1;margin-left:1px}
+.linkchip .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#5e7c91}
+.linkchip .dot.is-m{background:var(--fire)}
+.linkchip .dot.is-h{background:var(--ice)}
+.actlist small{margin-bottom:2px}
+.actrow{width:100%;justify-content:space-between;padding:6px 9px;border-radius:8px;background:#071724;border:1px solid #233f52;font-size:13px;color:var(--soft);text-align:left}
+.actrow b{color:var(--ink);font-weight:620}
+.actrow em{color:var(--accent);font-weight:640;white-space:nowrap}
+.actrow.is-story em{color:var(--gold)}
+.skill-head{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.skill-head .tag{margin-right:0}
+.tag-b0.tag-M{background:#ff9b6722;color:#ff9b67}
+.tag-b1.tag-M{background:#6eb7ff22;color:#8cc8ff}
+.tag-b2.tag-M{background:#ffdf9222;color:#ffdf92}
+.tag-b0.tag-H{background:#3eecdb20;color:#71f6e5}
+.tag-b1.tag-H{background:#9a96ff22;color:#c2bfff}
+.tag-b2.tag-H{background:#6eb7ff22;color:#8cc8ff}
+@keyframes hudBump{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}35%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 24%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+#score .meter.is-bump{animation:hudBump .55s ease-out;border-radius:10px}
+#nav em.is-bump{animation:hudBump .55s ease-out;color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:6px}
+@keyframes milestoneFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 20%,transparent)}100%{box-shadow:0 0 0 8px transparent;background:transparent}}
+.milestone.is-flash{animation:milestoneFlash .9s ease-out;border-radius:8px}
+@keyframes pendingPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.headline.is-pending{border-left:3px solid var(--gold);padding:12px 10px 12px 12px;margin:4px 0;background:color-mix(in srgb,var(--gold) 8%,#0d2234);border-radius:0 10px 10px 0}
+.pending-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 26%,transparent);display:inline-block;flex-shrink:0;animation:pendingPulse 1.6s ease-in-out infinite}
+.panelbox .spread .link{padding:4px 10px;min-height:30px;border-radius:999px;border:1px solid #2e4c63;background:#0a1d2d}
+.panelbox .spread .link:hover,.panelbox .spread .link:focus-visible{border-color:#5a829e;background:#10293e}
+.linkarr{color:var(--soft);font-size:15px;line-height:1}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:680;letter-spacing:.03em;text-transform:uppercase;margin-right:6px;background:#203a4f;color:var(--ink)}
+.tag-story,.tag-decision,.tag-answer{background:#ffdf9222;color:#ffdf92}
+.tag-report{background:#3eecdb20;color:#71f6e5}
+.tag-project,.tag-release{background:#6eb7ff22;color:#8cc8ff}
+.tag-reach{background:#ff9b6722;color:#ff9b67}
+.tag-calendar{background:#9a96ff22;color:#c2bfff}
 .brief p{font-size:14px;margin:2px 0 6px}
 .headline b{font-size:17px;line-height:1.25}
 .headline .dateline,.dateline{color:#97b7cf;font-size:13px}
@@ -250,10 +353,10 @@ dialog::backdrop{background:#010710bc;backdrop-filter:blur(5px)}
 .plans b{white-space:nowrap;min-width:52px;color:var(--faint)}.plans em{color:var(--accent)}
 details{margin-top:18px}summary{cursor:pointer;color:var(--accent)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;font-family:inherit;color:var(--soft)}
-#toast{position:fixed;top:calc(105px + var(--top));left:50%;transform:translate(-50%,12px);pointer-events:none;color:#fff4d8;background:#112940f5;border:1px solid #607c92;box-shadow:var(--shadow);border-radius:11px;padding:12px 18px;font-size:14px;text-align:center;opacity:0;transition:.18s;width:max-content;max-width:90%;z-index:12}
-#toast.appear{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;bottom:46px;left:14px;right:auto;top:auto;transform:translateY(8px);pointer-events:none;color:#fff4d8;background:#112940f5;border:1px solid #607c92;box-shadow:var(--shadow);border-radius:10px;padding:8px 14px;font-size:13px;text-align:left;opacity:0;transition:.18s;width:max-content;max-width:min(340px,calc(100vw - 28px));z-index:12}
+#toast.appear{opacity:1;transform:translateY(0)}
 @keyframes pulse{0%,100%{opacity:.95}50%{opacity:.48}}
-@keyframes travel{to{stroke-dashoffset:-24}}
+@keyframes travel{to{stroke-dashoffset:-26}}
 @media(hover:hover){
  button:hover:not(:disabled),a:hover{filter:brightness(1.15)}
  .rolecard:hover{border-color:var(--tint)}
@@ -324,6 +427,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .rolecopy h2{font-size:clamp(19px,5.25vw,24px)}
  .rolecopy p,.rolecopy strong{font-size:14px}
  .rolecopy p{margin:6px 0 10px}
+ .rolecta{margin-top:10px;padding:6px 12px;font-size:13px}
  .bar{padding:calc(4px + var(--top)) 0 4px}
  .setupbody{display:flex;flex-direction:column;justify-content:center;gap:15px;padding:15px var(--lr) calc(16px + var(--low))}
  .choose,.config{width:100%}
@@ -343,13 +447,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .launch{margin-top:12px}
  .money b{font-size:15px}
  #model{font-size:14px}
- .clockrow{padding:calc(5px + var(--top)) 8px 6px;gap:7px}
+ .clockrow{padding:calc(5px + var(--top)) 8px 6px;gap:5px}
  .clockrow>.square{min-width:35px;min-height:39px;border:none}
- #clock{display:block;line-height:1.2}
- #clock b{font-size:15px;white-space:nowrap}
- #clock span{display:block;font-size:12px}
- .speeds{gap:3px}
- .speeds button{min-width:0;width:clamp(32px,10.3vw,48px);height:40px;font-size:15px;padding:0}
+ #clock{display:block;line-height:1.2;min-width:0}
+ #clock b{font-size:14px;white-space:nowrap}
+ #clock span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .speeds{gap:4px;flex-shrink:0}
+ .speeds button{min-width:36px;width:clamp(36px,9.5vw,44px);height:40px;font-size:14px;padding:0}
  .score{padding:9px 13px 11px;gap:16px}
  .meter{gap:5px}
  .meter b,.meter span{font-size:14px;letter-spacing:-.02em}
@@ -358,17 +462,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .meter>div:first-child{flex-wrap:wrap;row-gap:0}
  .ticker{min-height:60px;padding:6px var(--lr);gap:10px}
  .ticker span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding-left:9px;font-size:14px;line-height:1.3}
- .ticker em{width:72px;font-size:12px;line-height:1.3;letter-spacing:.02em;display:block}
+ .ticker em{width:auto;font-size:12px;line-height:1.3;letter-spacing:.02em;display:block;white-space:nowrap;flex-shrink:0}
  .ticker em svg{display:none}
- .workarea{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) min(50%,365px)}
+ .workarea{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) min(45%,310px)}
  .right{border:0;border-top:1px solid var(--line);grid-template-rows:minmax(0,1fr) auto}
- .scroll{grid-row:1}
- #nav{grid-row:2;border-top:1px solid var(--line);border-bottom:0;padding-bottom:var(--low)}
+ .scroll{grid-row:1;padding-bottom:74px}
+ #nav{position:relative;grid-row:2;border-top:1px solid var(--line);border-bottom:0;padding-bottom:var(--low)}
+ #nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--panel) 62%,transparent) 60%,var(--panel) 100%);pointer-events:none}
  #nav button{font-size:14px;gap:5px;min-height:55px}
  #nav button[aria-pressed=true]{box-shadow:inset 0 3px var(--accent)}
  #app:not([data-tab=world]) .workarea{grid-template-rows:minmax(0,1fr)}
  #app:not([data-tab=world]) .bigmap{display:none}
- .panelbox{padding:12px var(--lr) 17px;font-size:15px}
+ .panelbox{padding:12px var(--lr) calc(58px + var(--low));font-size:15px}
+ .guidepanel{padding-bottom:calc(56px + var(--low))}
+ #toast{top:calc(194px + var(--top));bottom:auto;left:12px;right:auto;transform:translateY(-8px);padding:7px 12px;max-width:min(300px,calc(100vw - 24px))}
  .panelbox .goal{margin:3px 0 7px;font-size:15px;line-height:1.35}
  .panelbox h2{margin-bottom:3px}
  .panelbox>.spread:first-child{min-height:27px}
@@ -381,11 +488,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .maptools{padding:6px 10px;gap:8px}
  .maptip{font-size:12px;text-align:right}
  .search{min-height:34px;padding:6px 10px;white-space:nowrap;font-size:13px}
- .zoom{right:5px;bottom:41px}
+ .zoom{right:5px;bottom:44px;background:#0719297a;border-color:#4b6a7e8c;backdrop-filter:blur(3px)}
  .choosing .zoom{bottom:6px}
- .zoom button{min-width:33px;min-height:35px}
- .legend{padding:1px;gap:13px;font-size:12px}
- .legend .link{min-height:31px}
+ .zoom button{min-width:29px;min-height:30px}
+ .legend{padding:3px 6px;gap:6px;font-size:11.5px}
+ .leg-ref:before,.leg-team:before{width:24px}
+ .legend .link{min-width:26px;min-height:26px;padding:0}
  .modalbody{padding:14px 17px 20px}
  .modalhead{padding:10px 11px 9px 17px}
  .modalhead h2{font-size:21px}
@@ -441,7 +549,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .legend{display:none}
  .zoom{bottom:6px}
  .zoom button{min-width:32px;min-height:33px}
- .panelbox{padding:10px 13px 15px}
+ .panelbox{padding:10px 13px 22px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -469,6 +577,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
 #reading footer{padding-block:10px 13px;border-top:1px solid #304859}
 #reading footer span{display:block;color:var(--soft);font-size:13px;line-height:1.32;margin-bottom:8px;text-align:center}
 #reading footer button{min-height:46px}
+.read-actions{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%}
+@media(max-width:420px){.read-actions{grid-template-columns:1fr}}
 #reading[aria-busy=true] :is(.answer,footer button){pointer-events:none;opacity:.65}
 @media(max-width:520px),(max-height:760px){
  #reading{border-radius:16px}
@@ -488,12 +598,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  #reading footer button{width:auto}
 }
 /* Stationary threads mark word of mouth. Moving dashes are assigned teams. */
-.route.referral{stroke-dasharray:none;stroke-width:1.2;opacity:.82;animation:none}
+.route.referral{stroke-dasharray:none;stroke-width:1.55;opacity:.85;animation:none;filter:none}
 .localnews{max-width:100%;text-align:left;white-space:normal}
 .country .guide{border-top:0;padding-top:0}
 .country .statline{margin:12px 0 6px}
 @media(max-width:770px) and (orientation:portrait),(max-width:630px){
- .launchrow{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+ .launchrow{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
  .launchrow .month{margin:0 auto}
  .launchrow .launch{flex:1 1 124px;margin:0}
  .launchrow .primary{padding-inline:10px;font-size:15px;min-height:46px}
@@ -505,7 +615,31 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .choosemap{height:clamp(162px,25svh,200px)}
  .options{margin:8px 0}
  .intro{margin-bottom:7px}
- .workarea{grid-template-rows:minmax(0,1fr) min(57%,335px)}
+ .score{padding:7px 13px 9px}
+ .ticker{min-height:50px;padding:5px var(--lr)}
+ .maptools{padding:4px 10px}
+ .search{min-height:30px;padding:4px 10px}
+ .workarea{grid-template-rows:minmax(0,1fr) min(53%,316px)}
+ .panelbox{padding:10px var(--lr) calc(24px + var(--low))}
+ .guidepanel{padding:6px var(--lr) calc(18px + var(--low))}
+ .guidepanel>.spread:first-child{min-height:24px}
+ .guidepanel>.spread:first-child .link{min-height:25px;padding:2px 8px}
+ .panelbox h2{font-size:20px;margin-bottom:2px}
+ .guidepanel h2{font-size:19px;margin-bottom:1px;line-height:1.1}
+ .panelbox .goal{margin:2px 0 4px;font-size:14px;line-height:1.28}
+ .guidepanel .goal{margin:1px 0 2px;line-height:1.22}
+ .statline{margin:3px 0;font-size:12.5px}
+ .guidepanel .statline{margin:1px 0;line-height:1.22}
+ .guidepanel .milestone .spread{gap:6px;line-height:1.2}
+ .guidepanel .milestone .track{margin-top:2px;height:3px}
+ .guide{margin-top:7px;padding-top:7px}
+ .guidepanel .guide{margin-top:4px;padding-top:4px}
+ .guide>b{font-size:15px}
+ .guidepanel .guide>b{font-size:14.5px;line-height:1.2}
+ .guide p{margin:2px 0 8px;font-size:13.5px;line-height:1.28}
+ .guidepanel .guide p{margin:1px 0 5px;font-size:13px;line-height:1.22}
+ .guide .primary{min-height:42px}
+ .guidepanel .guide .primary{min-height:38px;padding:7px 14px}
 }
 @media(max-width:355px) and (orientation:portrait){
  .monthword{display:none}
@@ -521,7 +655,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  .launchrow{margin-top:5px;gap:6px}
  .launchrow .primary{min-height:44px}
  .config p{margin-block:5px}
- .workarea{grid-template-rows:minmax(0,1fr) min(60%,318px)}
+ .workarea{grid-template-rows:minmax(0,1fr) min(51%,280px)}
  .guide{padding-top:6px;margin-top:7px}
  .guide p{margin-bottom:7px}
  .panelbox .goal{margin-block:2px 4px}
@@ -1147,7 +1281,7 @@ let page='home',r='M',s=null,cfg={site:'CZ',pace:0},diff=1,online=false;
 let tab='world',selected=null,pane='guide',claims=null,newsFilter='all',article=null,seen=0;
 let speed=0,ms=0,prev=0,toastTimer,errors=false,panelStamp='',opening=0;
 const dateText=(d,full=false)=>calendarDate(d+(s?.offset||0),full);
-function toast(msg,ttl=2200){
+function toast(msg,ttl=1600){
  const t=$('#toast');t.textContent=msg;t.classList.add('appear');clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>t.classList.remove('appear'),ttl);
 }
@@ -1180,7 +1314,7 @@ function home(){
  </div>
  <div class="under">${ico('clock',15)} Čas běží sám · pauza a rychlost 1× až 4×</div>
  </section>
- <footer><a class="quiet" href="${oldLink}">Původní tahový Rozkol</a></footer>
+ <footer><a class="quiet" href="${oldLink}">Původní tahový Rozkol ↗</a></footer>
  </div>`)
 }
 function bar(back,tail=''){
@@ -1191,11 +1325,11 @@ function pickRole(two=false){
  scene('role',`<div class="column">${bar('home')}
  <div class="rolebody"><small>${two?'Dva telefony · jedna partie':'Hraješ proti počítači'}</small>
  <h1>Za koho hraješ?</h1>
- <p>${two?'Vyber si stranu a sídlo. Pak dostaneš odkaz pro druhého hráče.':'Příběhy můžeš jen sledovat. O vývoji své AI rozhoduješ ty.'}</p>
+ <p>${two?'Vyber si stranu a sídlo. Pak dostaneš odkaz pro druhého hráče.':'Vyber si, za koho hraješ. V obou rolích ovlivňuješ vývoj i reakce na příběhy.'}</p>
  <div class="roles">
  ${['H','M'].map(k=>btn('role:'+k,`<div class="portrait"></div><div class="rolecopy"><small>${k==='M'?'Hra za AI':'Hra za lidi'}</small><h2>${k==='M'?'Jsem Mim':'Vyvíjím Jitřenku'}</h2>
  <p>${k==='M'?'Začínáš u malé skupiny testerů. Vylepšuj odpovědi a lidé tě doporučí dál.':'Zkoušej bezpečnější AI v dalších zemích. Firewallem zpomalíš šíření Mim.'}</p>
- <strong>${goal(k)}</strong></div>`,'rolecard '+k)).join('')}
+ <strong>${goal(k)}</strong><span class="rolecta">${k==='M'?'Vybrat Mim':'Vybrat Jitřenku'}</span></div>`,'rolecard '+k)).join('')}
  </div>
  </div></div>`)
 }
@@ -1213,7 +1347,7 @@ function setup(role,restore=false){
  <div class="config"><div id="picked"></div>
  <section class="options">
  <div class="spread"><b>${r==='M'?'Chování Mim':'Zaměření Jitřenky'}</b><span id="model"></span></div>
- <input id="pace" aria-label="Nastavení AI" type="range" min="-1" max="1" value="${cfg.pace}" step="1"/>
+ <input id="pace" aria-label="${r==='M'?'Chování Mim':'Zaměření Jitřenky'}" type="range" min="-1" max="1" value="${cfg.pace}" step="1"/>
  <p id="trade"></p></section>
  ${online?'':`<div class="difficulty" aria-label="Obtížnost">${['Lehká','Normální','Těžká'].map((t,i)=>btn('diff:'+i,t)).join('')}</div>`}
  <div class="launchrow"><div class="month" id="month"></div>
@@ -1257,19 +1391,20 @@ function sources(){
 
 let board=null;
 let mapObserver=null;
+let peekCode=null;
 const land=countries.map(c=>`<path id="c-${c.code}" data-code="${c.code}" fill-rule="evenodd" d="${paths[c.code]}"></path>`).join('');
 function mapHTML(choose=false){
  return `<div class="atlas ${choose?'choosing':''}">
  <div class="maptools">
  ${btn('search',ico('search',17)+' Najít zemi','search')}
- ${choose?'<span class="maptip">Klepni na zemi</span>':s.win?btn('end','Výsledek','search'):btn('leaders','Kam dál?','search')}
+ ${choose?'<span class="maptip">Klepni na zemi</span>':s.win?btn('end','Výsledek','search'):btn('leaders','Kam dál? <span class="linkarr" aria-hidden="true">›</span>','search')}
  </div>
  <div class="window" role="group" aria-label="Mapa světa. Vyber zemi klepnutím nebo přes Najít zemi.">
  <div class="planet"><svg viewBox="0 0 1200 640" class="land" aria-hidden="true">${land}</svg><svg class="fx" viewBox="0 0 1200 640" aria-hidden="true"></svg></div>
  <div class="maplabel" hidden></div><div class="pointer"></div>
  </div>
  <div class="zoom">${iconBtn('in','plus','Přiblížit')}${iconBtn('out','minus','Oddálit')}${iconBtn('reset','expand','Celý svět')}</div>
- ${choose?'':`<div class="legend"><span class="flame">Uživatelé Mim</span><span class="safe">Jitřenka</span>${btn('legend',ico('help',16),'link','aria-label="Jak číst mapu"')}</div>`}
+ ${choose?'':`<div class="legend"><span class="flame">Mim</span><span class="safe">Jitřenka</span><span class="leg-ref">Doporučení</span><span class="leg-team">Výprava</span>${btn('legend',ico('help',16),'link','aria-label="Jak číst mapu"')}</div>`}
  </div>`
 }
 function mountMap(){
@@ -1294,7 +1429,8 @@ function mountMap(){
    if(e.pointerType==='mouse'){
     const k=e.target.dataset.code;
     const hint=$('.pointer');
-    hint.textContent=k?place(k):'';
+    const label=$('.maplabel');
+    hint.textContent=k&&(k!==selected||label?.hidden)?place(k):'';
     hint.style.left=limit(p[0]+10,4,Math.max(4,win.clientWidth-hint.offsetWidth-5))+'px';
     hint.style.top=Math.max(2,p[1]-34)+'px';
    }
@@ -1321,7 +1457,7 @@ function mountMap(){
   if(moved||points.size)return;
   let p=coords(e),k=document.elementFromPoint(e.clientX,e.clientY)?.dataset?.code;
   if(!k){
-   let best=13;
+   let best=e.pointerType==='touch'?18:17;
    for(const c of countries){
     const dist=Math.hypot((c.x-board.cx)*board.scale+win.clientWidth/2-p[0],(c.y-board.cy)*board.scale+win.clientHeight/2-p[1]);
     if(dist<best){best=dist;k=c.code}
@@ -1345,7 +1481,7 @@ function applyMap(){
  const dx=Math.min(600,w*.5/q),dy=Math.min(320,h*.5/q);
  b.cx=limit(b.cx,dx,1200-dx);b.cy=limit(b.cy,dy,640-dy);
  b.planet.style.transform=`translate3d(${w/2-b.cx*q}px,${h/2-b.cy*q}px,0) scale(${q})`;
- b.planet.style.setProperty('--sw',Math.max(.15,.55/q)+'px');
+ b.planet.style.setProperty('--sw',Math.max(.2,.72/q)+'px');
  paintMap()
 }
 function zoomMap(factor,x,y){
@@ -1375,10 +1511,11 @@ function paintMap(){
   const k=c.code,p=board.paths.get(k),n=playing?s.users[geo[k].i]:0;
   let pick=selected===k;
   let protection=playing&&s.tests[k],wall=protection&&activeShield(s,k);
-  let state=(pick?'chosen ':'')+(wall?'wall':protection?'tested':'');
+  let wallReady=protection&&!wall&&r==='H'&&!s.jobs.some(j=>j.r==='H'&&j.code===k);
+  let state=(pick?'chosen ':'')+(wall?'wall':wallReady?'tested wall-ready':protection?'tested':'')+(peekCode===k?' peek':'');
   if(p.getAttribute('class')!==state)p.setAttribute('class',state);
-  const a=pick?.36:n?Math.min(.88,.09+.75*Math.sqrt(n/c.pop)):protection?.21:.045;
-  const color=pick?'255,232,146':n?'255,96,39':protection?'39,222,215':'45,123,128';
+  const a=n?Math.min(.88,.24+.64*Math.pow(n/c.pop,.35)):wall?.36:protection?.28:pick?.32:.045;
+  const color=n?'255,96,39':protection?'39,222,215':pick?'255,232,146':'45,123,128';
   let fill='rgba('+color+','+a.toFixed(2)+')';
   if(p.dataset.shade!==fill){p.style.fill=fill;p.dataset.shade=fill}
   if(n){
@@ -1387,38 +1524,74 @@ function paintMap(){
   }
   if(protection){
    const u=sw*(wall?6:4.5);
-   zones.push(`<path class="base ${wall?'shielded':''}" d="M${c.x-u} ${c.y-u}h${u*2}v${u*2}h${-u*2}Z"/>`)
+   zones.push(`<path class="base ${wall?'shielded':wallReady?'ready':''}" d="M${c.x-u} ${c.y-u}h${u*2}v${u*2}h${-u*2}Z"/>`);
+   if(wallReady)zones.push(`<circle cx="${c.x}" cy="${c.y}" r="${sw*1.8}" class="base-dot"/>`)
   }
   if(pick){
    pins.push(`<g class="cursor" transform="translate(${c.x} ${c.y}) scale(${sw})"><circle r="12"/>${n||protection?'':'<circle r="2" fill="currentColor"/>'}<path d="M-17 0h8M9 0h8M0-17v8M0 9v8"/></g>`)
   }
  }
  if(playing){
+  const hq=geo[s[r].site];
+  if(hq)zones.push(`<g class="hq" transform="translate(${hq.x} ${hq.y}) scale(${sw})"><circle r="8.5"/><circle r="13.5"/></g>`);
+  const doneList=s.news.filter(a=>a.type==='project'&&a.code&&s.day-a.d<=3&&s.day-a.d>=0);
+  const doneMap=new Map();
+  for(const a of doneList)if(!doneMap.has(a.code))doneMap.set(a.code,a);
+  for(const [code,a] of doneMap){
+   const g=geo[code];if(!g)continue;
+   const fresh=s.day-a.d===0?' is-fresh':'';
+   const kind=a.title.endsWith(' · skončila ukázka Mim')?' fx-M':a.title.endsWith(' · firewall běží')?' fx-wall':' fx-H';
+   zones.push(`<g class="fx-pulse${kind}${fresh}" transform="translate(${g.x} ${g.y}) scale(${sw})"><circle r="12"/><circle r="21"/></g>`);
+   if(s.day-a.d<=2){
+    let badge='';
+    if(a.title.endsWith(' · skončila ukázka Mim')){
+     const m=a.body.match(/^(\d+)/);
+     badge=`+${m?m[1]:'0'} lidí`;
+    }else if(a.title.endsWith(' · Jitřenka prošla zkouškou')){
+     const m=a.body.match(/Vývoj \+([\d.,]+)/);
+     badge=`+${m?m[1]:'0'}\u00A0%`;
+    }else if(a.title.endsWith(' · firewall běží')){
+     badge='Firewall';
+    }
+    if(badge){
+     const bw=Math.round(badge.length*6.2+12),by=g.y<36?18:-24;
+     pins.push(`<g class="fx-badge${kind}${fresh}" transform="translate(${g.x} ${g.y}) scale(${sw})"><rect x="${-bw/2}" y="${by-9}" width="${bw}" height="18" rx="5"/><text x="0" y="${by}" text-anchor="middle" dominant-baseline="central">${badge}</text></g>`);
+    }
+   }
+  }
   const routes=s.news.filter(a=>a.from&&a.d>s.day-15).slice(0,6);
   for(const j of s.jobs)routes.push({from:s[j.r].site,code:j.code,r:j.r});
   for(const x of routes){
    let a=geo[x.from],b=geo[x.code];if(!a||!b||Math.abs(a.x-b.x)>630||a===b)continue;
    const amp=Math.min(100,Math.hypot(a.x-b.x,a.y-b.y)*.25);
-   arcs.push(`<path class="route ${x.r||'M referral'}" d="M${a.x} ${a.y}Q${(a.x+b.x)/2} ${(a.y+b.y)/2-amp} ${b.x} ${b.y}"/>`)
+   arcs.push(`<path class="route ${x.r?x.r+' team':'M referral'}" d="M${a.x} ${a.y}Q${(a.x+b.x)/2} ${(a.y+b.y)/2-amp} ${b.x} ${b.y}"/>`)
   }
  }
  const label=board.win.querySelector('.maplabel'),location=geo[selected],w=board.win.clientWidth,h=board.win.clientHeight;
  const x=(location.x-board.cx)*board.scale+w/2,y=(location.y-board.cy)*board.scale+h/2;
  label.hidden=!w||!h||x<0||x>w||y<0||y>h;
  if(!label.hidden){
+  const pt=board.win.querySelector('.pointer');if(pt&&pt.textContent===location.name)pt.textContent='';
   const n=playing?s.users[location.i]:0;
    const job=playing&&s.jobs.find(j=>j.code===selected&&j.r===r);
    const info=job?' · '+workName(job,true)+' za '+fmtDays(job.due-s.day):playing?(n?' · '+compact(n)+' lidí':s.tests[selected]?' · Jitřenka':' · bez Mim'):'';
    label.textContent=location.name+info;
   label.className='maplabel '+(n?'populated':playing&&s.tests[selected]?'secure':'');
   label.style.left=limit(x-label.offsetWidth/2,4,Math.max(4,w-label.offsetWidth-4))+'px';
-  label.style.top=(y<50?Math.min(h-label.offsetHeight-3,y+19):y-label.offsetHeight-19)+'px'
+  label.style.top=(y<42?Math.min(h-label.offsetHeight-3,y+14):Math.max(4,y-label.offsetHeight-14))+'px'
  }
  const fx=board.planet.querySelector('.fx'),svg=arcs.join('')+zones.join('')+dots.join('')+pins.join('');
  if(board.lit!==svg){fx.innerHTML=svg;board.lit=svg}
 }
+function peekMap(code){
+ peekCode=code||null;
+ if(!board?.paths)return;
+ for(const [k,p] of board.paths)p.classList.toggle('peek',k===peekCode);
+}
 function pick(k,focus=true){
  if(!geo[k])return;
+ peekCode=null;
+ const pt=board?.win?.querySelector('.pointer');if(pt)pt.textContent='';
  close();selected=k;
  if(page==='setup'){cfg.site=k;syncSetup()}
  else if(page==='play'){pane='place';setTab('world',true)}
@@ -1447,15 +1620,16 @@ function leaders(){
   const hot=countries.filter(c=>s.users[geo[c.code].i]>0&&!activeShield(s,c.code)).sort((a,b)=>s.users[geo[b.code].i]-s.users[geo[a.code].i]);
   keys=Array.from(new Set([...hot.slice(0,2).map(c=>c.code),...keys])).slice(0,3)
  }
- pop('Kam dál?',`<p>${people?'Začni tam, kde Mim rychle roste. Po dokončené zkoušce můžeš místní lidi chránit firewallem.':'Velká země přinese víc uživatelů. Mnoho spojení pomůže doporučením. Zkouška ve velké zemi zabere déle.'}</p>
+ const hasUsers=people&&keys.some(k=>s.users[geo[k].i]>0);
+ pop('Kam dál?',`<p>${people?(hasUsers?'Začni tam, kde Mim rychle roste. Po dokončené zkoušce můžeš místní lidi chránit firewallem.':'Mim se teprve rozjíždí. Preventivní zkouškou v lidnaté zemi získáš body vývoje a zpomalíš případný růst.'):'Velká země přinese víc uživatelů. Mnoho spojení pomůže doporučením. Zkouška ve velké zemi zabere déle.'}</p>
  ${keys.map(k=>{
  const c=geo[k],o=offer(s,r,k);
- return btn('pick:'+k,`<span><b>${place(k)} · ${kred(o.price)}</b><small>${people?compact(s.users[c.i])+' lidí používá Mim':compact(c.pop)+' obyvatel · '+c.links.length+' spojení'}</small><small>${o.name} · ${fmtDays(o.days)}</small></span>`,'rowpick')
+ return btn('pick:'+k,`<span><b>${place(k)} · ${kred(o.price)}</b><small>${people?(s.users[c.i]>0?compact(s.users[c.i])+' lidí používá Mim':'Preventivní zkouška · zbrzdí budoucí vstup Mim + body'):compact(c.pop)+' obyvatel · '+c.links.length+' spojení'}</small><small>${o.name} · ${fmtDays(o.days)}</small></span>`,'rowpick')
  }).join('')||'<p>Všude už probíhá provoz. Další výhoda je ve vývoji tvé AI.</p>'}
  ${btn('search',ico('search')+' Vybrat jinou zemi','alt wide')}`)
 }
 
-let lastTicker=0,ended=false;
+let lastTicker=0,lastDoneNewsId=0,ended=false,lastMilestone=0,milestoneFlash=false;
 let pressRate=0,pressBack='world';
 const clockHeld=()=>tab==='news'||!!(online&&live?.press&&!readingNow());
 const progressBar=(amount,k)=>`<div class="track"><i class="${k}" style="width:${limit(amount)}%"></i></div>`;
@@ -1466,7 +1640,8 @@ function beginGame(state,role,net=false,resume=false,savedReading=null,savedPres
  if(!net&&resume&&!state.win&&savedReading&&state.story?.key===savedReading.key&&[1,2,3,4].includes(savedReading.rate)&&state.news.some(n=>n.id===savedReading.id))soloReading=savedReading;
  online=net;s=state;r=role;selected=s[r].site;cfg={site:selected,pace:s[r].pace};diff=s.diff;
  speed=net?live.speed:resume||s.win?0:1;ms=net?live.ms:0;prev=performance.now();
- tab='world';pane='guide';article=null;seen=resume?s.seq:0;newsFilter='all';ended=false;lastTicker=0;
+ tab='world';pane='guide';article=null;seen=resume?s.seq:0;newsFilter='all';ended=false;lastTicker=0;lastDoneNewsId=state.news[0]?.id||0;
+ lastMilestone=milestoneState().level;milestoneFlash=false;
  pressRate=0;pressBack='world';
  if(!s.win&&net&&live.press?.[r])tab='news';
  if(!s.win&&!net&&resume&&savedPress&&[0,1,2,3,4].includes(savedPress.rate)){
@@ -1508,25 +1683,28 @@ function clockLabel(){
 }
 function score(){
  const count=share(s),tiny=count<.05;
- $('#score').innerHTML=btn('race',`<div><b>Mim ${r==='M'?'<em>Ty</em>':''}</b><span>${tiny?compact(s.total)+' lidí':towards(count,TARGET)+' <i>/ '+TARGET+' %</i>'}</span></div>${progressBar(count/TARGET*100,'M')}`,'meter M')+
- btn('race',`<div><b>Jitřenka ${r==='H'?'<em>Ty</em>':''}</b><span>${towards(s.progress,100)} <i>/ 100 %</i></span></div>${progressBar(s.progress,'H')}`,'meter H')
+ $('#score').innerHTML=btn('race',`<div><b>Mim ${r==='M'?'<em>Ty</em>':''}</b><span>${tiny?compact(s.total)+' lidí':towards(count,TARGET)+' <i>/ '+TARGET+'\u00A0%</i>'}</span></div>${progressBar(count/TARGET*100,'M')}`,'meter M')+
+ btn('race',`<div><b>Jitřenka ${r==='H'?'<em>Ty</em>':''}</b><span>${towards(s.progress,100)} <i>/ 100\u00A0%</i></span></div>${progressBar(s.progress,'H')}`,'meter H')
 }
 const categories={start:'Začátek',calendar:'Kalendář 2027',reach:'Šíření Mim',project:'Ze světa',story:'Příběh',decision:'Volba Mim',report:'Důsledek',release:'Novinka',answer:'Odpověď lidí',final:'Výsledek'};
 function ribbon(){
- const pause=readingNow();
+ const pause=readingNow(),resolved=pause&&readingResolved(pause);
  if(tab==='news'){
   const rate=online?live?.press?.rate:pressRate;
   const waiting=online&&!!live?.press?.[foe(r)];
   const back=pressBack==='lab'?'Zpět do vývoje':'Zpět na mapu';
   const wait=online&&!live?.press?.[r]&&!s.win;
-  const next=s.win||wait?'':pause?' · čeká zpráva':waiting?' · soupeř čte':rate?' · '+rate+'×':' · pauza';
-  const status=s.win?'Konec hry':wait?'Připojuji':'Čas stojí';
-  $('#ribbon').innerHTML=btn('leave-news',`<em>${ico('pause',15)}${status}</em><span>${back}${next}</span>${ico('close',18)}`,'ticker');
+  const pendingStory=!s.win&&s.story&&(r==='M'?['open','close'].includes(s.story.stage):!s.story.responded&&s.story.stage!=='over');
+  const hasPending=(pause&&!resolved)||pendingStory;
+  const next=s.win||wait?'':hasPending?'':waiting?' · soupeř čte':rate?' · '+rate+'×':' · pauza';
+  const spanText=s.win||wait?back+next:hasPending?'Čeká příběhové rozhodnutí · zpět':back+next;
+  const status=s.win?'Konec hry':wait?'Připojuji':hasPending?'Příběh':pause?'Rozhodnuto':'Zprávy';
+  $('#ribbon').innerHTML=btn('leave-news',`<em>${ico('pause',15)}${status}</em><span>${spanText}</span>${ico('close',18)}`,'ticker');
   lastTicker=0;return
  }
  if(pause){
   const title=s.news.find(n=>n.id===pause.id)?.title||'Otevřít zprávu';
-  $('#ribbon').innerHTML=btn('read-again',`<em>${ico('pause',15)}Čas stojí</em><span>${esc(title)}</span>${ico('news',18)}`,'ticker');
+  $('#ribbon').innerHTML=btn('read-again',`<em>${ico(resolved?'check':'news',15)}${resolved?'Rozhodnuto':'Nová zpráva'}</em><span>${esc(title)}</span>${ico('news',18)}`,'ticker');
   lastTicker=0;return
  }
  let x=s.news[0];
@@ -1536,16 +1714,66 @@ function ribbon(){
  if(!s.win)x=scheduled||story||(x.type==='decision'?x:hot[0])||x;
  if(x?.id!==lastTicker){
   lastTicker=x.id;
-  $('#ribbon').innerHTML=btn('read:'+x.id,`<em>${ico('news',17)}${categories[x.type]}</em><span>${esc(x.title)}</span>`,'ticker')
+  $('#ribbon').innerHTML=btn('read:'+x.id,`<em>${ico('news',17)}${categories[x.type]}</em><span>${esc(x.title)}</span>`,'ticker'+(x.type==='report'&&s.day-x.d<=2?' is-hot':''))
+ }
+}
+let hudBump=false;
+function milestoneState(){
+ const list=r==='M'?[1e3,1e4,1e5,1e6,1e7,1e8,Math.ceil(population*TARGET/100)]:[5,10,25,50,75,100];
+ const val=r==='M'?s.total:s.progress;
+ const hit=list.filter(v=>val>=v);
+ return {level:hit.length,value:hit[hit.length-1]||0};
+}
+function checkMilestones(){
+ if(s.win)return;
+ const cur=milestoneState();
+ if(cur.level>lastMilestone){
+  lastMilestone=cur.level;
+  milestoneFlash=true;
+  toast(r==='M'?`Milník: ${compact(cur.value)} uživatelů!`:`Milník: Jitřenka ${cur.value}\u00A0%!`,2600);
+ }
+}
+function bumpHud(){
+ const m=$(`#score .meter.${r}`),bolt=$('#nav [data-a="tab:lab"] em');
+ for(const el of [m,bolt]){
+  if(!el)continue;
+  el.classList.remove('is-bump');
+  void el.offsetWidth;
+  el.classList.add('is-bump');
+ }
+}
+function checkDoneProjects(){
+ if(!s.news.length)return;
+ const fresh=s.news.filter(n=>n.id>lastDoneNewsId&&n.type==='project'&&n.code);
+ if(s.news[0].id>lastDoneNewsId)lastDoneNewsId=s.news[0].id;
+ for(const n of fresh){
+  if(r==='M'&&n.title.endsWith(' · skončila ukázka Mim')){
+   const m=n.body.match(/^(\d+)/);
+   toast(`${place(n.code)} · ukázka hotová (+${m?m[1]:'0'} lidí, 2× růst 14 dní)`,2600);
+   hudBump=true;
+   break;
+  }
+  if(r==='H'&&n.title.endsWith(' · Jitřenka prošla zkouškou')){
+   const m=n.body.match(/Vývoj \+([\d.,]+)/);
+   toast(`${place(n.code)} · zkouška hotová (Jitřenka +${m?m[1]:'0'}\u00A0%)`,2600);
+   hudBump=true;
+   break;
+  }
+  if(r==='H'&&n.title.endsWith(' · firewall běží')){
+   toast(`${place(n.code)} · firewall běží (−85\u00A0% růst Mim na 35 dní)`,2600);
+   hudBump=true;
+   break;
+  }
  }
 }
 function refresh(reset=false){
  if(!s||page!=='play')return;
- clockLabel();score();ribbon();
+ clockLabel();score();ribbon();checkDoneProjects();checkMilestones();
  const nUnread=s.news.filter(a=>a.id>seen).length;
  $('#nav').innerHTML=btn('tab:world',ico('map')+'Mapa','',setting(tab,'world'))+
- btn('tab:lab',ico('lab')+`Vývoj <em>${devPoints(s,r)}</em>`,'',setting(tab,'lab'))+
+ btn('tab:lab',ico('lab')+`Vývoj <em title="Dostupné kredity">${ico('bolt',12)}${devPoints(s,r)}</em>`,'',setting(tab,'lab'))+
  btn('tab:news',ico('news')+'Zprávy'+(nUnread?`<em class="badge">${nUnread>9?'9+':nUnread}</em>`:''),'',setting(tab,'news'));
+ if(hudBump){hudBump=false;bumpHud()}
  app.dataset.tab=tab;
  const panel=$('#panel'),y=reset?0:panel.scrollTop;
  if(reset)panel.scrollTop=0;
@@ -1558,6 +1786,11 @@ function refresh(reset=false){
   const next=anchor&&panel.querySelector('[data-a="'+anchor.dataset.a+'"]');
   panel.scrollTop=y+(next?next.offsetTop-top:0);
   if(focus)[...panel.querySelectorAll('button')].find(x=>x.dataset.a===focus)?.focus({preventScroll:true})
+ }
+ if(milestoneFlash){
+  milestoneFlash=false;
+  const ms=$('#panel .milestone');
+  if(ms){ms.classList.remove('is-flash');void ms.offsetWidth;ms.classList.add('is-flash')}
  }
  paintMap();syncReading();
  if(s.win&&!ended){ended=true;speed=0;finish()}
@@ -1583,7 +1816,11 @@ function setTab(k,reset=false){
 function whereNext(){
  const m=r==='M',points=devPoints(s,r),p=s[r],first=!p.actions;
  if(s.win)return ['Partie skončila',s.news[0].title,'end','Výsledek partie'];
- if(readingNow())return ['Čas stojí u zprávy',readingHint(readingNow()),'read-again','Znovu otevřít zprávu'];
+ if(readingNow()){
+  const p=readingNow(),res=readingResolved(p);
+  if(!readingBox.open)return [res?'Čas stojí · zpráva vyřízená':'Čas stojí u zprávy',online?readingHint(p):'Zprávu můžeš znovu otevřít nebo spustit čas.',res?'read-go:'+p.key+':'+(p.rate||1):'read-again',res?'Spustit čas · '+(p.rate||1)+'×':'Otevřít zprávu'];
+  return [res?'Zpráva vyřízená':'Čas stojí u zprávy',readingHint(p),'read-again',res?'Pokračovat nebo otevřít zprávu':'Znovu otevřít zprávu'];
+ }
  if(online&&live?.press){
   if(!live.online)return ['Čekám na druhý telefon','Po návratu soupeře zavřete Zprávy a zvolte rychlost.','tab:news','Přečíst si zprávy'];
   if(live.press[foe(r)])return ['Soupeř čte zprávy',live.press.rate?'Jakmile oba dočtete, čas poběží rychlostí '+live.press.rate+'×.':'Po dočtení čas spustíte sami.','tab:news','Přečíst si zprávy'];
@@ -1599,25 +1836,56 @@ function whereNext(){
  if(first)return m?['Jak získáš další lidi?','Lepší odpovědi zrychlí růst, aplikace pomůže přes hranice.','tab:lab','Vylepšit Mim']:['Jak získáš náskok?','Můžeš zrychlit vývoj Jitřenky nebo zpomalit šíření Mim.','tab:lab','Vylepšit Jitřenku'];
  if(m&&s.fear>40&&p.lv[2]<5)return ['Lidé se tě začínají bát','Obavy zpomalují růst. Pomůže další vylepšení důvěry.','tab:lab','Posílit důvěru'];
  if(!m&&Object.keys(s.tests).some(k=>!activeShield(s,k)&&s.users[geo[k].i]>5e6)){
-  const k=Object.keys(s.tests).find(k=>!activeShield(s,k)&&s.users[geo[k].i]>5e6);
+  const k=Object.keys(s.tests).filter(k=>!activeShield(s,k)&&s.users[geo[k].i]>5e6).sort((a,b)=>s.users[geo[b].i]-s.users[geo[a].i])[0];
   return [place(k)+' · Mim rychle roste','Tady už máš hotovou zkoušku. Můžeš postavit firewall.','pick:'+k,'Otevřít zemi']
  }
  if(s.jobs.length&&s.jobs.some(j=>j.r===r)){
   const j=s.jobs.find(j=>j.r===r);return [place(j.code)+' · '+workName(j,true)+' za '+fmtDays(j.due-s.day),workEffect(j),'pick:'+j.code,'Zobrazit práci týmu']
  }
- if(m&&s.reached<10)return ['Jak získat první uživatele?','Doporučení se šíří sama. Jestli chceš oslovit konkrétní zemi, nabídni tam zkušební verzi.','leaders','Vybrat zemi'];
+ if(m&&s.reached<5&&s.total<500)return ['Jak získat první uživatele?','Doporučení se šíří sama. Jestli chceš oslovit konkrétní zemi, nabídni tam zkušební verzi.','leaders','Vybrat zemi'];
  if(!m&&Object.keys(s.tests).length<4)return ['Kde zkoušet Jitřenku?','Vyber místo, kde Mim už lidé znají. Po zkoušce získáš výsledky pro vývoj a můžeš postavit firewall.','leaders','Porovnat země'];
  if(s.story&&((m&&['open','close'].includes(s.story.stage))||(!m&&s.story.stage!=='over'&&!s.story.responded)))return ['Můžeš ovlivnit zprávu',book[s.story.i].title+' · Odpovědět můžeš do '+dateText(s.story.until-1),'tab:news','Otevřít zprávy'];
  if([0,1,2].some(t=>upgrade(s,r,t).ready))return ['Máš na vylepšení','V rozpočtu je '+kred(points)+'. Vylepšení platí až do konce hry.','tab:lab','Vybrat vylepšení'];
  return [m?'Sleduj zájem a obavy':'Hlídej rychlost šíření Mim',m?'Zájem růst zrychluje. Obavy ho zpomalují.':'Ochrana ve velké zemi často pomůže víc než ve třech malých.','race','Porovnat pokrok']
 }
+function activeSummary(){
+ const m=r==='M',jobs=s.jobs.filter(j=>j.r===r);
+ const rows=jobs.map(j=>`<button type="button" class="actrow" data-a="pick:${j.code}"><span><b>${esc(place(j.code))}</b> · ${workName(j,true)}</span><em>za ${fmtDays(j.due-s.day)}</em></button>`);
+ if(s.story&&s.story.stage==='wait'&&s.story.until>s.day){
+  rows.unshift(`<button type="button" class="actrow is-story" data-a="tab:news"><span><b>Důsledek volby</b> · ${esc(book[s.story.i].title)}</span><em>za ${fmtDays(s.story.until-s.day)}</em></button>`);
+ }
+ if(m){
+  for(const e of s.effects)if(e.k==='pilot'&&e.until>s.day)rows.push(`<button type="button" class="actrow" data-a="pick:${e.code}"><span><b>${esc(place(e.code))}</b> · ukázka běží</span><em>do ${dateText(e.until)}</em></button>`);
+ }else{
+  for(const [k,until] of Object.entries(s.shields))if(until>s.day)rows.push(`<button type="button" class="actrow" data-a="pick:${k}"><span><b>${esc(place(k))}</b> · firewall</span><em>do ${dateText(until)}</em></button>`);
+ }
+ const readyWalls=!m?Object.keys(s.tests).filter(k=>s.users[geo[k].i]>0&&!activeShield(s,k)&&!s.jobs.some(j=>j.r==='H'&&j.code===k)).sort((a,b)=>s.users[geo[b].i]-s.users[geo[a].i]):[];
+ const actHtml=rows.length?`<div class="actlist"><small>Aktivní akce (${rows.length})</small>${rows.slice(0,3).join('')}</div>`:'';
+ const wallHtml=readyWalls.length?`<div class="linkchips readywalls"><small>Připraveno na firewall (${readyWalls.length})</small><div class="chiplist">${readyWalls.slice(0,6).map(k=>btn('pick:'+k,`<i class="dot ${s.users[geo[k].i]>0?'is-m':'is-h'}"></i>${esc(place(k))}`,'linkchip')).join('')}</div></div>`:'';
+ return actHtml+wallHtml;
+}
+function nextMilestone(){
+ if(r==='M'){
+  const goalUsers=Math.ceil(population*TARGET/100);
+  const nextM=[1e3,1e4,1e5,1e6,1e7,1e8,goalUsers].find(v=>s.total<v)||goalUsers;
+  const pctM=Math.min(100,Math.round(s.total*100/nextM));
+  return `<div class="spread"><span>Cíl <b>${compact(nextM)}</b> lidí</span><b>${pctM}\u00A0%</b></div>${progressBar(s.total*100/nextM,'M')}`;
+ }
+ const nextH=[5,10,25,50,75,100].find(v=>s.progress<v)||100;
+ const label=nextH===5?'První milník 5\u00A0%':nextH<100?'Další milník '+nextH+'\u00A0%':'Cíl 100\u00A0%';
+ const tested=Object.keys(s.tests).length,rate=research(s),eta=rate>0?Math.max(1,Math.ceil((100-s.progress)/rate)):0;
+ const pctH=Math.min(100,Math.round(s.progress*100/nextH));
+ return `<div class="spread"><span>${label} · zkoušky <b>${tested}</b>${eta?' · ~'+fmtDays(eta):''}</span><b>${pctH}\u00A0%</b></div>${progressBar(s.progress*100/nextH,'H')}`;
+}
 function guidePanel(){
  const m=r==='M',hint=whereNext(),delta=s.total-s.yesterday;
- return `<div class="panelbox">
- ${miniTitle((m?'Jsi AI Mim':'Hraješ za lidi')+(online?' · ve dvou':''),btn('race',ico('graph',16)+' Kdo vede?','link'))}
- <h2>${m?compact(s.total)+' uživatelů':towards(s.progress,100)+' % hotovo'}</h2>
+ return `<div class="panelbox guidepanel">
+ ${miniTitle((m?'Jsi AI Mim':'Hraješ za lidi')+(online?' · ve dvou':''),btn('race',ico('graph',16)+' Kdo vede? <span class="linkarr" aria-hidden="true">›</span>','link'))}
+ <h2>${m?compact(s.total)+' uživatelů':towards(s.progress,100)+'\u00A0% hotovo'}${s.day>1&&m?` <span class="delta-badge ${delta>=0?'is-pos':'is-neg'}">${delta>=0?'+':'−'}${compact(Math.abs(delta))} dnes</span>`:''}</h2>
  <p class="goal">${goal(r)}</p>
- <div class="statline">${m?'Zájem <b>'+Math.round(s.interest)+'</b> · Obavy <b>'+Math.round(s.fear)+'</b>':'Vývoj v laboratoři <b>+'+decimal(research(s))+' % denně</b>'} ${s.day>1&&m?' · '+(delta>=0?'+':'−')+compact(Math.abs(delta))+' dnes':''}</div>
+ <div class="statline">${m?'<b>'+s.reached+'</b> / '+countries.length+' zemí · Zájem <b>'+Math.round(s.interest)+'</b> · Obavy <b>'+Math.round(s.fear)+'</b>':'<b>'+s.reached+'</b> / '+countries.length+' zemí · Vývoj <b>+'+decimal(research(s))+'\u00A0% denně</b>'}</div>
+ <div class="statline milestone">${nextMilestone()}</div>
+ ${activeSummary()}
  <div class="guide">
  <b>${esc(hint[0])}</b><p>${esc(hint[1])}</p>
  ${btn(hint[2],hint[3],'primary wide')}</div>
@@ -1628,38 +1896,47 @@ function workName(j,short=false){
 }
 // Completed upgrades only change future offers. Read the points locked at dispatch.
 function workEffect(j){
- if(j.shield)return 'Růst Mim se na 35 dní zpomalí o 85 %. Část lidí denně odejde.';
- return j.r==='M'?'Až 300 nových testerů. Růst Mim tu bude 14 dní dvojnásobný.':'Vývoj +'+decimal(j.points)+' bodu. Mim tu trvale poroste o 25 % pomaleji.'
+ if(j.shield)return 'Růst Mim se na 35 dní zpomalí o 85\u00A0%. Část lidí denně odejde.';
+ return j.r==='M'?'Až 300 nových testerů. Růst Mim tu bude 14 dní dvojnásobný.':'Vývoj +'+decimal(j.points)+' bodu. Mim tu trvale poroste o 25\u00A0% pomaleji.'
 }
 function countryPanel(){
  const k=selected,c=geo[k],n=s.users[c.i],delta=localChange(s,c),m=r==='M',o=offer(s,r,k);
- let name=o.blocked?(o.blocked.startsWith('Chybí')?kred(o.price)+' · '+o.blocked.toLowerCase():o.blocked):(m?'Spustit ukázku':o.shield?'Začít stavbu':'Zahájit zkoušku')+' · '+kred(o.price);
- let tip=m?(c.pop>150e6?'Velké publikum. Šíření je tu o 14 % pomalejší.':c.links.length>=7?'Hodně spojení pomáhá Mim oslovit další země.':'Menší trh. Sleduj cenu a počet spojení.'):(n?'Tady už lidé Mim používají.':'Mim tu zatím nikdo nepoužívá.');
+ const actLabel=m?'Ukázka':o.shield?'Firewall':'Otestovat';
+ let name=o.blocked?(o.blocked.startsWith('Chybí')?actLabel+' · chybí '+kred(o.price-devPoints(s,r)):o.blocked):(m?'Spustit ukázku':o.shield?'Začít stavbu':'Zahájit zkoušku')+' · '+kred(o.price);
+ let tip=m?(c.pop>150e6?'Velký trh (−14\u00A0% šíření).':c.links.length>=7?'Hodně spojení pro šíření.':'Menší trh.'):(n?'Mim tu už roste.':'Bez Mim.');
  const current=s.effects.find(x=>x.k==='pilot'&&x.code===k&&x.until>s.day);
  const finished=s.news.find(x=>x.type==='project'&&x.code===k&&x.title.startsWith(c.name+' · '));
  const status=activeShield(s,k)?'Firewall do '+dateText(s.shields[k]):s.tests[k]?'Jitřenka otestovaná':'';
+ const hState=activeShield(s,k)?'Firewall do '+dateText(s.shields[k]):s.tests[k]?'Zkouška hotová · připraveno na firewall':o.job?.r==='H'?workName(o.job)+' probíhá':'Zatím bez zkoušky';
  const effect=current?'Ukázka Mim · dvojnásobný růst do '+dateText(current.until):'';
+ const linkChips=c.links.length?`<div class="linkchips"><small>Spojené země (${c.links.length})</small><div class="chiplist">${c.links.map(lk=>{
+  const lc=geo[lk];if(!lc)return '';
+  const st=s.tests[lk]?'is-h':s.users[lc.i]>0?'is-m':'is-n';
+  return btn('pick:'+lk,`<i class="dot ${st}"></i>${esc(lc.name)}<span class="chiparr" aria-hidden="true">›</span>`,'linkchip');
+ }).join('')}</div></div>`:'';
  return `<div class="panelbox country">
  <div class="spread"><h2>${esc(c.name)}</h2>${iconBtn('guide','close','Zavřít zemi')}</div>
  <p class="goal"><b class="orange">${compact(n)} z ${compact(c.pop)}</b> používá Mim${n?' · '+pct(n*100/c.pop):''}</p>
+ ${!m?`<p class="goal hstate"><b class="teal">Jitřenka:</b> ${hState}</p>`:''}
  ${progressBar(n*100/c.pop,'M')}
  ${s.win?`<div class="guide"><b>Partie skončila</b><p>${o.job?'Tým práci nestihl dokončit. ':''}${[status,effect].filter(Boolean).join(' · ')}</p>${btn('end','Výsledek partie','alt wide')}</div>`:o.job?`<div class="guide"><b>${workName(o.job)} · za ${fmtDays(o.job.due-s.day)}</b><p>${workEffect(o.job)}</p>${progressBar(100*(s.day-o.job.start)/(o.job.due-o.job.start),r)}<p>Výsledek ${dateText(o.job.due,true)}</p></div>`:`<div class="guide"><b>${o.name} · ${fmtDays(o.days)}</b>
- <p>${esc(o.effect).replaceAll(' %','&nbsp;%')}</p>
+ <p>${esc(o.effect).replaceAll(' %','\u00A0%')}</p>
  ${btn('job:'+k+':'+o.price+':'+Number(o.shield),name,'primary wide',o.ready?'':'disabled')}</div>`}
  <div class="statline">${[!s.win&&n?'Odhad zítra '+(delta>0?'+':delta<0?'−':'')+compact(Math.abs(delta)):'',c.links.length+' spojení',!s.win&&status,!s.win&&effect].filter(Boolean).join(' · ')}</div>
  ${finished?btn('read:'+finished.id,ico('news',16)+esc(finished.title.slice(c.name.length+3))+' · '+dateText(finished.d),'link localnews'):''}
- ${s.win?'':`<p>${tip} ${m?'Vliv sídla na růst':'Vliv sídla na zkoušky'} ${signed(highTrust(s,r,c))} %.</p>`}
- ${btn('links:'+k,'Spojené země','link')}
+ ${s.win?'':`<p class="country-tip">${tip}${highTrust(s,r,c)?` Sídlo ${signed(highTrust(s,r,c))}\u00A0%.`:''}</p>`}
+ ${linkChips}
  </div>`
 }
 
 
 function labPanel(){
- const p=s[r],o=spotlight(s,r),m=r==='M';
+ const p=s[r],o=spotlight(s,r),m=r==='M',inc=income(s,r),pts=devPoints(s,r);
  if(s.win)return `<div class="panelbox labbox"><h2>Vývoj na konci partie</h2>
  ${p.lv.map((v,t)=>`<section class="skill"><small>${labels[r][t][0]} · ${v} z 5</small><h3>${v?labels[r][t][v]:'Bez vylepšení'}</h3></section>`).join('')}
- ${s.releases.length?btn('history','Poslední vylepšení','link'):''}
+ ${s.releases.some(x=>x.r===r)?btn('history','Poslední vylepšení','link'):''}
  ${btn('end','Výsledek partie','alt wide')}</div>`;
+ const branchTags=m?['Růst','Šíření','Spolehlivost']:['Výzkum','Zkoušky','Ochrana'];
  return `<div class="panelbox labbox">
  ${miniTitle('Vývoj · '+titleOf(r),btn('budget',ico('help',16)+' Kredity','link'))}
  <h2>${kred(devPoints(s,r))} <em>+${decimal(income(s,r))} denně</em></h2>
@@ -1668,26 +1945,37 @@ function labPanel(){
  <div class="statline">${m?'Zájem '+Math.round(s.interest)+'/100 · Obavy '+Math.round(s.fear)+'/100':'Vývoj '+decimal(s.progress)+' ze 100 · +'+decimal(research(s))+' za den'}</div>
  ${[0,1,2].map(t=>{
   const u=upgrade(s,r,t);
-  return `<section class="skill"><div class="spread"><small>${labels[r][t][0]}</small><span class="levels" aria-label="Úroveň ${u.level} z 5">${[1,2,3,4,5].map(i=>'<i class="'+(u.level>=i?'done':'')+'"></i>').join('')}</span></div>
+  const need=u.cost-pts,waitDays=need>0&&inc>0?Math.max(1,Math.ceil((u.cost-p.pts)/inc)):0;
+  const lockTxt=kred(u.cost)+' · chybí '+need+(waitDays?' (~'+fmtDays(waitDays)+')':'');
+  return `<section class="skill"><div class="spread"><span class="skill-head"><span class="tag tag-b${t} tag-${r}">${branchTags[t]}</span><small>${labels[r][t][0]}</small></span><span class="lvlwrap"><span class="lvlnum">${u.level}/5</span><span class="levels" aria-label="Úroveň ${u.level} z 5">${[1,2,3,4,5].map(i=>'<i class="'+(u.level>=i?'done':'')+'"></i>').join('')}</span></span></div>
   <h3>${esc(u.name)}</h3>
   <p>${u.level===5?'Všech pět vylepšení už funguje.':esc(u.desc)}</p>
-  ${u.level<5?btn('up:'+t+':'+u.level,u.ready?'Vyvinout · '+kred(u.cost):kred(u.cost)+' · chybí '+(u.cost-devPoints(s,r)),'buy',u.ready?'':'disabled'):''}
+  ${u.level<5?btn('up:'+t+':'+u.level,u.ready?'Vyvinout · '+kred(u.cost):lockTxt,'buy',u.ready?'':'disabled'):''}
   </section>`
  }).join('')}
- <section class="skill"><small>Jednorázová akce</small><h3>${o.name}</h3><p>${o.desc}</p>
- ${btn('show',s.day<p.next?'Znovu '+dateText(p.next):o.name+' · '+kred(o.cost),'buy',o.ready?'':'disabled')}</section>
- ${s.releases.length?btn('history','Poslední vylepšení','link'):''}</div>`
+ <section class="skill skill-once"><small class="once-badge">Jednorázová akce</small><h3>${o.name}</h3><p>${o.desc}</p>
+ ${(()=>{const oNeed=o.cost-pts,oWait=oNeed>0&&inc>0?Math.max(1,Math.ceil((o.cost-p.pts)/inc)):0;return btn('show',s.day<p.next?'Znovu '+dateText(p.next):o.ready?o.name+' · '+kred(o.cost):o.name+' · '+kred(o.cost)+(oNeed>0?' · chybí '+oNeed+(oWait?' (~'+fmtDays(oWait)+')':''):''),'buy once',o.ready?'':'disabled')})()}</section>
+ ${s.releases.some(x=>x.r===r)?btn('history','Poslední vylepšení','link'):''}</div>`
 }
 const clipText=esc;
+const toneText=v=>esc(v).replace(/([^·]*?)([+−-])(\d+(?:[.,]\d+)?(?:\s*%)?)/g,(_,ctx,sg,n)=>{
+ const plus=sg==='+',c=ctx.toLowerCase();
+ let good=plus;
+ if(c.includes('obav'))good=r==='H'?plus:!plus;
+ else if(c.includes('zájem')||c.includes('růst mim'))good=r==='H'?!plus:plus;
+ else if(c.includes('jitřenk')||c.includes('vývoj'))good=r==='H'?plus:!plus;
+ else if(c.includes('kredity mim'))good=r==='M'?plus:!plus;
+ return `${ctx}<i class="${good?'pos':'neg'}">${sg}${n}</i>`;
+});
 function storyOptions(a,m){
  return m?[0,1].map(q=>{
   const o=eventOffer(s,q);
-  return btn('decide:'+a.key+':'+q,`<b>${esc(o.text)}</b><span>${clipText(o.desc)}</span>${o.later?'<small>Za 4 dny · '+clipText(o.later)+'</small>':''}${o.ready?'':'<small>Nemáš dost kreditů</small>'}`,'answer',o.ready?'':'disabled')
- }).join(''):btn('respond:'+a.key+':verify','<b>Prověřit případ s Jitřenkou</b><span>Získáš 2 kredity na vývoj.</span>','answer')+btn('respond:'+a.key+':warn','<b>Upozornit na rizika Mim</b><span>Zájem o Mim −6 · obavy +4</span>','answer');
+  return btn('decide:'+a.key+':'+q,`<b>${esc(o.text)}</b><span>${toneText(o.desc)}</span>${o.later?'<small>Za 4 dny · '+toneText(o.later)+'</small>':''}${o.ready?'':'<small>Nemáš dost kreditů</small>'}`,'answer',o.ready?'':'disabled')
+ }).join(''):btn('respond:'+a.key+':verify','<b>Prověřit případ s Jitřenkou</b><span>Získáš <i class="pos">+2</i> kredity na vývoj.</span>','answer')+btn('respond:'+a.key+':warn','<b>Upozornit na rizika Mim</b><span>'+toneText('Zájem o Mim −6 · obavy +4')+'</span>','answer');
 }
 function storyButtons(){
  const a=s.story;if(!a||s.win)return '';
- if(readingNow())return btn('read-again',ico('pause')+' Čas stojí · otevřít zprávu','alt wide');
+ if(readingNow()){const res=readingResolved(readingNow());return btn('read-again',ico(res?'check':'news')+(res?' Zobrazit volbu nebo pokračovat':' Otevřít zprávu a rozhodnout'),'alt wide');}
  const b=book[a.i],m=r==='M';
  if(m&&!['open','close'].includes(a.stage)||!m&&a.responded||a.stage==='over')return '';
  const last=a.stage==='close';
@@ -1729,21 +2017,23 @@ function pressPanel(){
  let list=s.news.filter(a=>newsFilter==='all'||(newsFilter==='stories'?a.story!==undefined:a.type==='calendar'));
  if(active&&x?.type==='story'&&x.story===s.story?.i&&s.story.stage==='open')return `<div class="panelbox press">${btn('tab:news',ico('back',16)+' Všechny zprávy','link')}${active}${btn('pick:'+x.code,ico('pin',17)+' Ukázat na mapě','link')}</div>`;
  if(x)return `<div class="panelbox press">${btn('tab:news',ico('back',16)+' Všechny zprávy','link')}${newsStory(x)}${x.story===s.story?.i&&x.story!==undefined?active:''}</div>`;
+ const pause=readingNow(),pendingStory=!s.win&&s.story&&(r==='M'?['open','close'].includes(s.story.stage):!s.story.responded&&s.story.stage!=='over');
+ const pendingId=pause&&!readingResolved(pause)?pause.id:pendingStory?s.news.find(z=>z.story===s.story.i&&(s.story.stage==='close'?z.type==='report':z.type==='story'))?.id:null;
  return `<div class="panelbox press">
- <div class="spread"><h2>Světové zprávy</h2>${btn('sources','Termíny','link')}</div>
+ <div class="spread"><h2>Světové zprávy</h2>${btn('sources','Termíny <span class="linkarr" aria-hidden="true">›</span>','link')}</div>
  <div class="filters">${[['all','Vše'],['stories','Příběhy'],['calendar','Kalendář']].map(([q,t])=>btn('filter:'+q,t,'chip',setting(q,newsFilter))).join('')}</div>
  ${newsFilter!=='calendar'?active:''}
  ${s.effects.length?`<div class="brief">${s.effects.map(e=>'<p><b>'+place(e.code)+' · do '+dateText(e.until)+'</b> '+clipText(effects[e.k].info)+'</p>').join('')}</div>`:''}
- ${list.map(n=>btn('read:'+n.id,`<span class="dateline">${dateText(n.d)} · ${categories[n.type]}${n.code?' · '+esc(place(n.code)):''}</span><b>${esc(n.title)}</b>${n.choice?'<span>Volba Mim · '+esc(n.choice)+'</span>':''}${n.impact?'<span>'+clipText(n.impact)+'</span>':''}`,'headline')).join('')||'<p>V této rubrice ještě nic nevyšlo.</p>'}
+ ${list.map(n=>{const pend=pendingId===n.id;return btn('read:'+n.id,`<span class="dateline">${pend?'<i class="pending-dot" aria-hidden="true"></i>':''}<em class="tag tag-${esc(n.type)}">${categories[n.type]}</em>${dateText(n.d)}${n.code?' · '+esc(place(n.code)):''}</span><b>${esc(n.title)}</b>${n.choice?'<span>Volba Mim · '+esc(n.choice)+'</span>':''}${n.impact?'<span>'+clipText(n.impact)+'</span>':''}`,'headline'+(pend?' is-pending':''))}).join('')||'<p>V této rubrice ještě nic nevyšlo.</p>'}
  ${newsFilter==='calendar'?btn('sources','Nadcházející termíny a zdroje','alt wide'):''}
  </div>`
 }
 function race(){
  pop('Kdo je blíž vítězství?',`<div class="prose">
- <h3 class="orange">Mim · ${share(s)<.05?pct(share(s)):towards(share(s),TARGET)+' %'} ze ${TARGET} %</h3>
+ <h3 class="orange">Mim · ${share(s)<.05?pct(share(s)):towards(share(s),TARGET)+'\u00A0%'} ze ${TARGET}\u00A0%</h3>
  ${progressBar(share(s)/TARGET*100,'M')}
  <p>Mim používá ${num(s.total)} lidí. K výhře jich potřebuje ${num(Math.ceil(population*TARGET/100))}. Zájem ${rounded(s.interest)} růst urychluje, obavy ${rounded(s.fear)} ho zpomalují.</p>
- <h3 class="teal">Jitřenka · ${towards(s.progress,100,true)} ze 100 %</h3>
+ <h3 class="teal">Jitřenka · ${towards(s.progress,100,true)} ze 100\u00A0%</h3>
  ${progressBar(s.progress,'H')}
  <p>Laboratoř přidává ${decimal(research(s))} bodu vývoje denně. Zkoušky a hackathony posunou vývoj dál. Otestované země a území · ${Object.keys(s.tests).length}.</p>
  <h3>Co se změnilo</h3>${graphView()}<p>Obě křivky ukazují, jakou část svého cíle už každá strana splnila. Vyhraje první v cíli.</p>
@@ -1751,8 +2041,20 @@ function race(){
 }
 function graphView(){
  let pts=[[1,0,0],...s.history,[s.day,share(s),s.progress]];
- const curve=(a,k)=>`<polyline fill="none" stroke="${a===1?'#ff965b':'#50e2d1'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" points="${pts.map(row=>[(row[0]-1)*296/Math.max(1,s.day-1)+2,104-limit(row[a]*100/k)].join(',')).join(' ')}"/>`;
- return `<svg class="graph" role="img" aria-label="Pokrok obou stran od začátku hry" viewBox="0 0 300 108"><path d="M0 4h300M0 54h300M0 104h300" stroke="#416076" stroke-dasharray="3 5"/>${curve(1,TARGET)+curve(2,100)}</svg><div class="spread"><small>${dateText(1,true)}</small><small>${dateText(s.day,true)}</small></div>`
+ const xOf=d=>(d-1)*232/Math.max(1,s.day-1)+4;
+ const yOf=(v,k)=>116-limit(v*100/k);
+ const last=pts[pts.length-1];
+ const y1=yOf(last[1],TARGET),y2=yOf(last[2],100),lx=xOf(last[0]);
+ let ly1=y1,ly2=y2;
+ if(Math.abs(y1-y2)<12){const mid=(y1+y2)/2;ly1=limit(y1<=y2?mid-6:mid+6);ly2=limit(y1<=y2?mid+6:mid-6)}
+ const curve=(a,k,ly)=>{
+  const col=a===1?'#ff965b':'#50e2d1',cy=yOf(last[a],k),val=Math.round(limit(last[a]*100/k));
+  const other=a===1?ly2:ly1,ty=ly<=20&&Math.abs(ly-other)>10?ly-6:ly;
+  return `<polyline fill="none" stroke="${col}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" points="${pts.map(row=>[xOf(row[0]),yOf(row[a],k)].join(',')).join(' ')}"/>`
+   +`<circle cx="${lx}" cy="${cy}" r="3.5" fill="${col}" stroke="#0b1c2b" stroke-width="1.5"/>`
+   +`<text x="${lx+6}" y="${ty+3}" fill="${col}" font-size="9.5" font-weight="700" paint-order="stroke" stroke="#071422" stroke-width="3" stroke-linejoin="round">${val}\u00A0% cíle</text>`;
+ };
+ return `<svg class="graph" role="img" aria-label="Pokrok obou stran od začátku hry" viewBox="0 -14 306 138"><path d="M0 16h306M0 66h306M0 116h306" stroke="#416076" stroke-dasharray="3 5"/><text x="4" y="-1" fill="#95afc4" font-size="9" font-weight="600" paint-order="stroke" stroke="#071422" stroke-width="3" stroke-linejoin="round">Mim (cíl ${TARGET}\u00A0%) · Jitřenka (cíl 100\u00A0%)</text>${curve(1,TARGET,ly1)+curve(2,100,ly2)}</svg><div class="spread"><small>${dateText(1,true)}</small><small>${dateText(s.day,true)}</small></div>`
 }
 // Use the original report, including the effect recorded on that day.
 // Only Mim can make story decisions. Automatic choices never belong to the player.
@@ -1789,12 +2091,25 @@ function finish(){
  const label=s.win==='draw'?'Remíza':r===s.win?'Vyhrál jsi':'Tentokrát vyhrál soupeř';
  const nice=s.utopia?'<h3 class="teal">Skrytý konec · Singularita</h3><p>Lidé a obě AI propojili své poznatky. Zdravotní péče i vzdělání jsou dostupné každému. Svět to zvládl společně.</p>':'';
  const replay=encore();
+ const fixMim=v=>String(v||'').replace(/Mim získala/g,'Mim získal');
  pop(label,`<div class="result">
- <h3 class="${s.win==='H'?'teal':'orange'}">${esc(s.news[0].title)}</h3>
- <div class="tally"><span class="orange">Mim · ${towards(share(s),TARGET,true)} / ${TARGET} %</span><span class="teal">Jitřenka · ${towards(s.progress,100,true)} / 100 %</span></div>
+ <h3 class="${s.win==='H'?'teal':'orange'}">${esc(fixMim(s.news[0].title))}</h3>
+ <div class="tally"><span class="orange">Mim · ${towards(share(s),TARGET,true)} / ${TARGET}\u00A0%</span><span class="teal">Jitřenka · ${towards(s.progress,100,true)} / 100\u00A0%</span></div>
  ${graphView()}${nice}${myResult()}${replay}
  ${btn('again',online?'Nová hra ve dvou':'Nová partie',replay?'alt wide':'primary wide')}
  ${btn('close','Prohlédnout mapu a noviny','link wide')}</div>`,dateText(s.day,true)+' · '+s.day+'. den')
+}
+for(const ev of ['mouseover','focusin']){
+ document.addEventListener(ev,e=>{
+  const b=e.target.closest?.('.linkchip[data-a^="pick:"]');
+  if(b)peekMap(b.dataset.a.slice(5));
+ });
+}
+for(const ev of ['mouseout','focusout']){
+ document.addEventListener(ev,e=>{
+  const b=e.target.closest?.('.linkchip[data-a^="pick:"]');
+  if(b&&!b.contains(e.relatedTarget))peekMap(null);
+ });
 }
 
 // A bulletin freezes game time. Hiding it and restarting the clock are
@@ -1802,6 +2117,10 @@ function finish(){
 const readingBox=$('#reading');
 let soloReading=null,lastNotice='',readingStamp='';
 const readingNow=()=>online?live?.reading:soloReading;
+function readingResolved(p){
+ if(!p||!s?.story||p.key!==s.story.key)return false;
+ return r==='M'?!['open','close'].includes(s.story.stage):!canRespond(s,p);
+}
 function resetReading(){
  soloReading=null;lastNotice=readingStamp='';
  if(readingBox.open)readingBox.close()
@@ -1841,14 +2160,16 @@ function showReading(){
  ${storyOptions(a,m)}`:readingResult(item,m);
  const hint=active&&!ready?(m?'Pokud nic nevybereš, Mim se po spuštění času do '+fmtDays(a.until-s.day)+' rozhodne sama.':'Na každý příběh můžeš reagovat jednou. Odpověď je dobrovolná.'):'';
  const rate=other?Math.min(other,p.rate):p.rate;
- const command=ready?'Zrušit potvrzení':active?`Pokračovat bez ${m?'volby':'reakce'} · ${rate}×`:`Pokračovat ${rate}×`;
+ const dis=online&&!live?.online&&!ready?'disabled':'';
+ const soloDone=!online;
+ const actions=ready?btn('read-go:'+p.key+':0','Zrušit potvrzení','alt wide'):active?btn('read-go:'+p.key+':'+rate,`Pokračovat bez ${m?'volby':'reakce'} · ${rate}×`,'alt wide',dis):`<div class="read-actions">${btn('read-go:'+p.key+':'+rate,soloDone?`Pokračovat · ${rate}×`:`Potvrdit a pokračovat · ${rate}×`,'primary',dis)}${btn(soloDone?'read-pause':'read-hide','Zůstat v pauze','alt')}</div>`;
  const html=`<header><div id="readingTime">${ico('pause',17)}Čas stojí <span>${dateText(s.day,true)}</span></div>
  ${iconBtn('read-hide','close','Zavřít a nechat čas stát')}</header>
  <div class="read-body" tabindex="-1" autofocus>
  <small>${follow?'Důsledek volby':b.beta?'Z laboratoře':'Herní příběh'} · ${esc(place(item.code||storyPlace(s,b)))}</small>
  <h2 id="readingTitle">${esc(title)}</h2>${why}${action}
  ${hint?`<p class="fine">${hint}</p>`:''}</div>
- <footer><span role="status">${readingHint(p)}</span>${btn('read-go:'+p.key+':'+(ready?0:rate),command,(ready?'alt':'primary')+' wide',online&&!live?.online&&!ready?'disabled':'')}</footer>`;
+ <footer><span role="status">${readingHint(p)}</span>${actions}</footer>`;
  const fresh=lastNotice!==p.key;
  lastNotice=p.key;
  if(html!==readingStamp){
@@ -1864,9 +2185,24 @@ function showReading(){
   readingBox.querySelector('.read-body').scrollTop=0
  }
 }
+function isInfoReport(p){
+ if(online||!p||!s?.story||p.key!==s.story.key)return false;
+ const item=s.news.find(n=>n.id===p.id);
+ if(!item||item.type!=='report')return false;
+ const m=r==='M';
+ return !(m?['open','close'].includes(s.story.stage):canRespond(s,p));
+}
 function syncReading(){
  const p=readingNow();
  if(!p||s.win){resetReading();return}
+ if(isInfoReport(p)){
+  const item=s.news.find(n=>n.id===p.id);
+  const resumeRate=p.rate||0;
+  soloReading=null;lastNotice=p.key;
+  if(resumeRate&&!speed){speed=resumeRate;prev=performance.now()}
+  if(item)toast('Důsledek volby: '+(item.impact||item.title),3200);
+  clockLabel();ribbon();saveWorld();return;
+ }
  // Heartbeats must never reopen a dismissed bulletin.
  if(lastNotice!==p.key||readingBox.open)showReading()
 }
@@ -2066,7 +2402,7 @@ function soloNow(){
  const opp={site:alt[seed%alt.length],pace:0};
  beginGame(createWorld({seed,offset:opening,[r]:cfg,[rival]:opp,bot:rival,diff}),r)
 }
-function rightNow(a,msg){
+function rightNow(a,msg,ttl){
  if(!s||s.win)return;
  if(a.type==='clock'&&clockHeld()&&!readingBox.open)return;
  if(online){
@@ -2077,8 +2413,48 @@ function rightNow(a,msg){
   if(a.speed&&soloReading){soloReading=null;ms=0;saveWorld()}
   speed=a.speed;prev=performance.now();refresh();return
  }
+ const before=a.type==='upgrade'||a.type==='show'?{rate:research(s),inc:income(s,r),interest:s.interest,fear:s.fear,prog:s.progress}:null;
  const ok=act(s,r,a,soloReading);
- if(ok){saveWorld();refresh();if(msg)toast(msg)}
+ if(ok){
+  if(a.type==='decide'||a.type==='respond'){
+   const n=s.news[0];
+   if(a.type==='decide'&&n?.type==='decision'){
+    msg='Volba uložena · '+(n.impact||'výsledek ve zprávách')+(n.follow?' · výsledek za 4 dny':'');
+   }else if(a.type==='respond'&&n?.type==='answer'){
+    const detail=n.body.slice(book[n.story].title.length+3);
+    msg='Volba uložena · '+detail;
+   }
+   ttl=ttl||2800;
+   if(soloReading&&soloReading.key===a.key){
+    const resumeRate=soloReading.rate||0;
+    if(readingBox.open)readingBox.close();
+    soloReading=null;ms=0;
+    if(tab==='news'){if(resumeRate)pressRate=resumeRate}
+    else if(resumeRate){speed=resumeRate;prev=performance.now()}
+   }
+  }else if(a.type==='upgrade'&&before){
+   const uName=labels[r][a.t][a.level+1];
+   if(r==='H'){
+    const dr=research(s)-before.rate,di=income(s,r)-before.inc;
+    if(dr>.001)msg=`${uName} · tempo +${decimal(before.rate)} → +${decimal(research(s))}/den`;
+    else if(di>.001)msg=`${uName} · příjem +${decimal(before.inc)} → +${decimal(income(s,r))}/den`;
+   }else{
+    const dInt=Math.round(s.interest)-Math.round(before.interest),dFear=Math.round(s.fear)-Math.round(before.fear);
+    const parts=[dInt?`Zájem ${dInt>0?'+':'−'}${Math.abs(dInt)}`:'',dFear?`Obavy ${dFear>0?'+':'−'}${Math.abs(dFear)}`:''].filter(Boolean);
+    if(parts.length)msg=`${uName} · ${parts.join(', ')}`;
+    else msg=`${uName} · rychlejší šíření přes hranice`;
+   }
+   ttl=ttl||2400;
+  }else if(a.type==='show'&&before){
+   if(r==='H')msg=`Hackathon · Jitřenka +${decimal(s.progress-before.prog)}\u00A0%`;
+   else{
+    const dInt=Math.round(s.interest)-Math.round(before.interest),dFear=Math.round(s.fear)-Math.round(before.fear);
+    msg=`Ukázka · Zájem ${dInt>=0?'+':'−'}${Math.abs(dInt)}, Obavy ${dFear>=0?'+':'−'}${Math.abs(dFear)}`;
+   }
+   ttl=ttl||2400;
+  }
+  saveWorld();refresh();if(a.type==='upgrade'||a.type==='show'||a.type==='job')bumpHud();if(msg)toast(msg,ttl)
+ }
  else {toast('Volba už není dostupná. Podívej se na cenu a termín.');refresh()}
 }
 function frame(t){
@@ -2164,7 +2540,7 @@ function clickAction(a){
  case 'speed':rightNow({type:'clock',speed:i});break;
  case 'up':rightNow({type:'upgrade',t:i,level:+w},labels[r][i][+w+1]+' · vylepšeno');break;
  case 'show':rightNow({type:'show'},r==='M'?'Nová ukázka zvedla zájem i obavy.':'Hackathon posunul vývoj Jitřenky.');break;
- case 'job':rightNow({type:'job',code:v,price:+w,shield:!!+y},place(v)+' · tým vyráží na '+fmtDays(offer(s,r,v).days)+'.');break;
+ case 'job':rightNow({type:'job',code:v,price:+w,shield:!!+y},place(v)+' · '+(r==='M'?'ukázka spuštěna · výsledek za ':'tým vyráží na ')+fmtDays(offer(s,r,v).days)+'.');break;
  case 'budget':pop('Rozpočet na vývoj',`<p>Aktuálně máš ${decimal(s[r].pts)} kreditů. Utrácet můžeš celé kredity. Denně přibývá ${decimal(income(s,r))}. ${r==='M'?'Příjem roste s počtem uživatelů.':'Příjem roste s každou dokončenou zkouškou.'}</p>
  <p>Kredity zaplatí vylepšení nebo práci týmu ve vybrané zemi. Rychlost hodin cenu nemění.</p>`);break;
  case 'history':pop('Poslední vylepšení',s.releases.map(x=>`<div class="skill"><small>${titleOf(x.r)} · ${dateText(x.day)}</small><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div>`).join(''));break;
@@ -2174,6 +2550,7 @@ function clickAction(a){
   break;
  case 'read-again':showReading();break;
  case 'read-hide':readingBox.close();break;
+ case 'read-pause':readingBox.close();toast('Čas zůstává v pauze.');break;
  case 'read-go':if(readingNow()&&readingNow().key===v){
   close();
   if(online&&netLock){toast('Dokončuji předchozí akci.');break}
@@ -2182,7 +2559,7 @@ function clickAction(a){
   if(online&&tab==='news'&&+w)setTab(pressBack,true)
  }break;
  case 'filter':newsFilter=v;article=null;refresh(true);saveWorld();break;
- case 'decide':rightNow({type:'decide',key:v,pick:+w},'Mim rozhodla. Výsledek najdeš ve zprávách.');break;
+ case 'decide':rightNow({type:'decide',key:v,pick:+w},'Volba uložena · výsledek ve zprávách.');break;
  case 'respond':rightNow({type:'respond',key:v,pick:w},'Tvůj tým zareagoval.');break;
  case 'end':finish();break
  }
