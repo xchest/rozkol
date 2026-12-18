@@ -482,10 +482,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;
  #reading footer{padding-block:9px 11px}
 }
 @media(max-height:440px){
- #reading{width:min(650px,calc(100vw - 36px));max-height:calc(100dvh - 12px - var(--top) - var(--low))}
- #reading footer{display:flex;gap:12px;align-items:center;padding-block:6px}
- #reading footer span{margin-bottom:0;flex:1}
- #reading footer button{width:auto}
+ #reading{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 10px - var(--top) - var(--low))}
+ #reading header{min-height:36px;padding-inline:12px}
+ #reading header .square{min-width:36px;min-height:36px}
+ #reading .read-body{padding:8px 12px}
+ #reading h2{font-size:17px;margin:2px 0 4px}
+ #reading p{font-size:13.5px;line-height:1.25;margin:3px 0 5px}
+ #reading .read-question{margin-top:6px;font-size:14px}
+ #reading .read-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+ #reading .read-answers .answer{margin:0;min-height:44px;padding:7px 9px;font-size:13.5px;line-height:1.2}
+ #reading .fine{font-size:12px;margin-top:4px}
+ #reading footer{display:flex;gap:10px;align-items:center;padding:5px 12px}
+ #reading footer span{margin-bottom:0;flex:1;font-size:12px;text-align:left}
+ #reading footer button{width:auto;min-height:38px;padding:6px 12px;font-size:13.5px}
 }
 /* Stationary threads mark word of mouth. Moving dashes are assigned teams. */
 .route.referral{stroke-dasharray:none;stroke-width:1.2;opacity:.82;animation:none}
@@ -845,6 +854,22 @@ const metric={interest:'Zájem',fear:'Obavy',hp:'Kredity Jitřenky',mp:'Kredity 
 function formatChanges(delta){
  return Object.entries(delta).filter(([,n])=>Math.abs(n)>.0001).map(([k,n])=>metric[k]+' '+(n>0?'+':'−')+decimal(Math.abs(n))).join(' · ')||'Ukazatele zůstaly na hranici stupnice.'
 }
+function previewChanges(s,delta){
+ const parts=[];
+ for(let [k,d] of Object.entries(delta)){
+  if(Math.abs(d)<=.0001)continue;
+  const obj=k==='mp'?s.M:k==='hp'?s.H:s,key=obj===s?k:'pts',before=obj[key],max=obj===s?100:999;
+  const actual=limit(before+d,0,max)-before;
+  if(Math.abs(actual)<=.0001){
+   parts.push(metric[k]+' beze změny (už '+decimal(before)+')');
+  }else if(Math.abs(actual-d)>.005){
+   parts.push(metric[k]+' '+(actual>0?'+':'−')+decimal(Math.abs(actual))+' (hranice '+decimal(before+actual)+')');
+  }else{
+   parts.push(metric[k]+' '+(d>0?'+':'−')+decimal(Math.abs(d)));
+  }
+ }
+ return parts.join(' · ')||'Ukazatele zůstanou na hranici stupnice.'
+}
 function adjust(s,delta){
  const actual={};
  for(let [k,d] of Object.entries(delta)){
@@ -876,7 +901,7 @@ function eventOffer(s,pick){
   m:[{fear:-6,interest:-4},{interest:6,hp:2}],d:[{mp:-2,fear:-6},{mp:4,fear:5,interest:2}]
  }[closing?b.last:b.kind][pick];
  const next=!closing&&b.impacts?b.impacts[pick]:null;
- return {text:(closing?b.finals:b.options)[pick],change,desc:formatChanges(change),later:next?eventPreview(next):'',ready:devPoints(s,'M')+(change.mp||0)>=0}
+ return {text:(closing?b.finals:b.options)[pick],change,desc:previewChanges(s,change),later:next?eventPreview(next):'',ready:devPoints(s,'M')+(change.mp||0)>=0}
 }
 function resolveStory(s,pick,auto){
  const a=s.story,b=book[a.i];
@@ -1003,7 +1028,7 @@ function growth(s){
  s.yesterday=s.total;s.total=all;s.reached=active;
  if(share(s)>=s.mark+10){
   s.mark=Math.floor(share(s)/10)*10;
-  dispatch(s,'reach','Mim používá '+s.mark+' % lidí na světě','K vítězství potřebuje '+TARGET+' %. Jitřenka má hotovo '+decimal(s.progress)+' %.');
+  dispatch(s,'reach','Mim používá '+s.mark+' % lidí na světě','K vítězství potřebuje '+TARGET+' %. Jitřenka má hotovo '+towards(s.progress,100,true)+' %.');
  }
 }
 function recommend(s,r){
@@ -1134,7 +1159,7 @@ const towards=(v,target,precise=false)=>v<target&&Math.round(v*10)>=target*10?de
 const pct=v=>v>0&&v<.05?'< 0,1 %':rounded(v)+' %';
 const signed=v=>(v>0?'+':'')+v;
 const kred=n=>n+' '+(n===1?'kredit':n>1&&n<5?'kredity':'kreditů');
-const fmtDays=n=>n+' '+(n===1?'den':n<5?'dny':'dní');
+const fmtDays=n=>n+' '+(n===1?'den':n>=2&&n<=4?'dny':'dní');
 const goal=r=>r==='M'?'Vyhraješ, když tě začne používat '+TARGET+' % lidstva dřív, než lidé dokončí Jitřenku.':'Dokonči Jitřenku na 100 % dřív, než začne '+TARGET+' % lidstva používat Mim.';
 const saveKey='ozvena-live-v5',netKey='ozvena-phone-v5';
 const oldLink='https://xchest.github.io/rozkol/klasika.html';
@@ -1593,7 +1618,7 @@ function whereNext(){
  if(online&&!speed&&live?.pause==='start')return ['Oba jste tady','Čas je společný. Kdokoli z vás ho může pustit nebo pozastavit.','speed:1','Spustit pro oba'];
  if(!speed&&!s.win){
   const job=s.jobs.find(j=>j.r===r);
-  const recent=job?place(job.code)+' · '+workName(job,true)+' za '+fmtDays(job.due-s.day)+'.':s.day>1?(m?'Mim · '+compact(s.total)+' lidí. Zájem '+Math.round(s.interest)+', obavy '+Math.round(s.fear)+'.':'Jitřenka · '+decimal(s.progress)+' ze 100 bodů. Laboratoř přidá '+decimal(research(s))+' za den.'):'Můžeš dál vybírat zemi i vylepšení.';
+  const recent=job?place(job.code)+' · '+workName(job,true)+' za '+fmtDays(job.due-s.day)+'.':s.day>1?(m?'Mim · '+compact(s.total)+' lidí. Zájem '+Math.round(s.interest)+', obavy '+Math.round(s.fear)+'.':'Jitřenka · '+towards(s.progress,100,true)+' ze 100 bodů. Laboratoř přidá '+decimal(research(s))+' za den.'):'Můžeš dál vybírat zemi i vylepšení.';
   return ['Čas stojí',online&&live?.pause==='lost'?'Jeden z vás byl mimo hru. Oba můžete pokračovat.':recent,'speed:1','Pokračovat 1×']
  }
  if(first)return m?['Jak získáš další lidi?','Lepší odpovědi zrychlí růst, aplikace pomůže přes hranice.','tab:lab','Vylepšit Mim']:['Jak získáš náskok?','Můžeš zrychlit vývoj Jitřenky nebo zpomalit šíření Mim.','tab:lab','Vylepšit Jitřenku'];
@@ -1665,7 +1690,7 @@ function labPanel(){
  <h2>${kred(devPoints(s,r))} <em>+${decimal(income(s,r))} denně</em></h2>
  ${progressBar((p.pts%1)*100,r)}
  <p>${m?'Víc zájmu znamená víc doporučení. Obavy růst brzdí.':'Zrychluj vývoj své AI nebo zpomal šíření Mim.'}</p>
- <div class="statline">${m?'Zájem '+Math.round(s.interest)+'/100 · Obavy '+Math.round(s.fear)+'/100':'Vývoj '+decimal(s.progress)+' ze 100 · +'+decimal(research(s))+' za den'}</div>
+ <div class="statline">${m?'Zájem '+Math.round(s.interest)+'/100 · Obavy '+Math.round(s.fear)+'/100':'Vývoj '+towards(s.progress,100,true)+' ze 100 · +'+decimal(research(s))+' za den'}</div>
  ${[0,1,2].map(t=>{
   const u=upgrade(s,r,t);
   return `<section class="skill"><div class="spread"><small>${labels[r][t][0]}</small><span class="levels" aria-label="Úroveň ${u.level} z 5">${[1,2,3,4,5].map(i=>'<i class="'+(u.level>=i?'done':'')+'"></i>').join('')}</span></div>
@@ -1679,11 +1704,21 @@ function labPanel(){
  ${s.releases.length?btn('history','Poslední vylepšení','link'):''}</div>`
 }
 const clipText=esc;
+function creditReachHint(s,role,bonus=0){
+ const pts=devPoints(s,role)+bonus;
+ const ups=[0,1,2].map(t=>upgrade(s,role,t)).filter(u=>u.level<5).sort((a,b)=>a.cost-b.cost);
+ const afford=ups.find(u=>u.cost<=pts);
+ if(afford)return ` · teď ${kred(pts)} (ve Vývoji můžeš hned vyvinout „${afford.name}“ za ${kred(afford.cost)})`;
+ const sp=spotlight(s,role);
+ if(s.day>=s[role].next&&pts>=sp.cost)return ` · teď ${kred(pts)} (ve Vývoji můžeš hned spustit ${sp.name} za ${kred(sp.cost)})`;
+ if(ups[0])return ` · teď ${kred(pts)} (chybí ${kred(ups[0].cost-pts)} na „${ups[0].name}“)`;
+ return ` · teď ${kred(pts)}`;
+}
 function storyOptions(a,m){
  return m?[0,1].map(q=>{
   const o=eventOffer(s,q);
   return btn('decide:'+a.key+':'+q,`<b>${esc(o.text)}</b><span>${clipText(o.desc)}</span>${o.later?'<small>Za 4 dny · '+clipText(o.later)+'</small>':''}${o.ready?'':'<small>Nemáš dost kreditů</small>'}`,'answer',o.ready?'':'disabled')
- }).join(''):btn('respond:'+a.key+':verify','<b>Prověřit případ s Jitřenkou</b><span>Získáš 2 kredity na vývoj.</span>','answer')+btn('respond:'+a.key+':warn','<b>Upozornit na rizika Mim</b><span>Zájem o Mim −6 · obavy +4</span>','answer');
+ }).join(''):btn('respond:'+a.key+':verify',`<b>Prověřit případ s Jitřenkou</b><span>Získáš 2 kredity na vývoj${esc(creditReachHint(s,'H',2))}.</span>`,'answer')+btn('respond:'+a.key+':warn',`<b>Upozornit na rizika Mim</b><span>${clipText(previewChanges(s,{interest:-6,fear:4}))}</span>`,'answer');
 }
 function storyButtons(){
  const a=s.story;if(!a||s.win)return '';
@@ -1784,16 +1819,36 @@ function encore(){
  <p>Sídla i nastavení zůstanou. Jiná rozhodnutí můžou změnit i příběhy.</p>
  <div>${button(r)}${button(foe(r))}</div></section>`
 }
+function rematchHint(){
+ if(!s?.win||s.win==='draw'||s.win===r)return '';
+ const tips=[];
+ const left=devPoints(s,r),upg=s[r].lv.reduce((a,b)=>a+b,0);
+ if(left>=10||upg===0){
+  tips.push(`Zbylo ti ${kred(left)} a ${upg===0?'žádné vylepšení':`vylepšení ${upg}/15`} — v odvetě investuj ve Vývoji dřív.`);
+ }
+ if(r==='H'){
+  const tests=Object.keys(s.tests).length,shields=Object.keys(s.shields).length;
+  if(tests<4)tips.push(`Jitřenka stihla jen ${tests} zkoušek — v odvetě posílej týmy na mapě průběžně.`);
+  else if(!shields)tips.push('V žádné zemi neběžel firewall — v odvetě zbrzdi největší ohnisko Mim.');
+ }else{
+  if(s.fear>45&&s.M.lv[2]<3)tips.push(`Obavy dosáhly ${Math.round(s.fear)}/100 — v odvetě posiluj Důvěru, aby nebrzdila růst.`);
+  else if(s.reached<8)tips.push(`Mim zasáhla jen ${s.reached} zemí — zkus dřív zkušební verze v propojených zemích.`);
+ }
+ if(!tips.length)tips.push('Zkus v odvetě dřívější investice ve Vývoji nebo jinou reakci na první příběhy.');
+ return `<div class="recap"><small>Stopa pro příští tah</small><p>${esc(tips.slice(0,2).join(' '))}</p></div>`;
+}
 function finish(){
  if(!s?.win)return;
  const label=s.win==='draw'?'Remíza':r===s.win?'Vyhrál jsi':'Tentokrát vyhrál soupeř';
  const nice=s.utopia?'<h3 class="teal">Skrytý konec · Singularita</h3><p>Lidé a obě AI propojili své poznatky. Zdravotní péče i vzdělání jsou dostupné každému. Svět to zvládl společně.</p>':'';
  const replay=encore();
+ const hint=rematchHint();
  pop(label,`<div class="result">
  <h3 class="${s.win==='H'?'teal':'orange'}">${esc(s.news[0].title)}</h3>
  <div class="tally"><span class="orange">Mim · ${towards(share(s),TARGET,true)} / ${TARGET} %</span><span class="teal">Jitřenka · ${towards(s.progress,100,true)} / 100 %</span></div>
- ${graphView()}${nice}${myResult()}${replay}
- ${btn('again',online?'Nová hra ve dvou':'Nová partie',replay?'alt wide':'primary wide')}
+ ${graphView()}${nice}${myResult()}${hint}${replay}
+ ${btn('again',online?'Nová hra ve dvou (nový svět)':'Nová partie',replay?'alt wide':'primary wide')}
+ ${online?'<p class="fine">Založí novou místnost s novým světem a novým pozvánkovým odkazem (nevrací se do této partie).</p>':''}
  ${btn('close','Prohlédnout mapu a noviny','link wide')}</div>`,dateText(s.day,true)+' · '+s.day+'. den')
 }
 
@@ -1822,9 +1877,10 @@ function readingResult(item,m){
  const n=s.news.find(x=>x.story===item.story&&(m?x.type==='decision'&&x.id>item.id:x.type==='answer'));
  if(!n)return '';
  const follow=n.follow?' Za 4 dny uvidíš, co se stalo.':'';
+ const creditNote=!m&&n.title==='Jitřenka získala nová data'?creditReachHint(s,'H',0):'';
  return `<section class="receipt" role="status"><small>${ico('check',15)} ${n.id<item.id?'Tvoje předchozí reakce':'Tvoje volba'}</small>
  <b>${esc(m?n.choice:n.title)}</b>
- <p>${esc(m?n.impact:n.body.slice(book[item.story].title.length+3))}${follow}</p></section>`
+ <p>${esc(m?n.impact:n.body.slice(book[item.story].title.length+3))}${esc(creditNote)}${follow}</p></section>`
 }
 function showReading(){
  const p=readingNow(),a=s?.story;
@@ -1838,7 +1894,7 @@ function showReading(){
  const why=follow?`<p class="origin">${m&&!item.auto?'Tvoje volba':item.auto?'Automatická volba Mim':'Volba Mim'} · ${esc(item.choice)}</p>
  <p>${esc(item.body)}</p><p class="impact">${esc(item.impact)}</p>`:`<p>Mim říká „${esc(b.body)}“</p>`;
  const action=active&&!ready?`<div class="read-question">${m?(follow?esc(b.closing):'Co uděláš jako Mim?'):'Jak zareaguje tvůj tým?'}</div>
- ${storyOptions(a,m)}`:readingResult(item,m);
+ <div class="read-answers">${storyOptions(a,m)}</div>`:readingResult(item,m);
  const hint=active&&!ready?(m?'Pokud nic nevybereš, Mim se po spuštění času do '+fmtDays(a.until-s.day)+' rozhodne sama.':'Na každý příběh můžeš reagovat jednou. Odpověď je dobrovolná.'):'';
  const rate=other?Math.min(other,p.rate):p.rate;
  const command=ready?'Zrušit potvrzení':active?`Pokračovat bez ${m?'volby':'reakce'} · ${rate}×`:`Pokračovat ${rate}×`;
@@ -1848,7 +1904,7 @@ function showReading(){
  <small>${follow?'Důsledek volby':b.beta?'Z laboratoře':'Herní příběh'} · ${esc(place(item.code||storyPlace(s,b)))}</small>
  <h2 id="readingTitle">${esc(title)}</h2>${why}${action}
  ${hint?`<p class="fine">${hint}</p>`:''}</div>
- <footer><span role="status">${readingHint(p)}</span>${btn('read-go:'+p.key+':'+(ready?0:rate),command,(ready?'alt':'primary')+' wide',online&&!live?.online&&!ready?'disabled':'')}</footer>`;
+ <footer><span role="status">${readingHint(p)}</span>${btn('read-go:'+p.key+':'+(ready?0:rate),command,(ready||active?'alt':'primary')+' wide',online&&!live?.online&&!ready?'disabled':'')}</footer>`;
  const fresh=lastNotice!==p.key;
  lastNotice=p.key;
  if(html!==readingStamp){
@@ -2143,7 +2199,7 @@ function clickAction(a){
   if(s?.win&&s.news.some(n=>n.id===i)){close();article=i;newsFilter='all';setTab('news',true)}
   break;
  case 'again':{
-  const wasNet=online;if(wasNet)history.replaceState(null,'',location.pathname);
+  const wasNet=online;if(wasNet&&location.protocol!=='file:')history.replaceState(null,'',location.pathname);
   stopNet();s=null;pickRole(wasNet);break
  }
  case 'map':case 'guide':pane='guide';selected=s[r].site;setTab('world',true);break;
