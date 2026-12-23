@@ -1894,6 +1894,41 @@ a.btn.alt{justify-content:center;text-align:center}
  [data-a=race].link,[data-a=versus],[data-a=scenes],[data-a=opening],[data-a=secrets],[data-a=quiet],.maptools .search,.lab-head .square,#reading footer button{position:relative}
  [data-a=race].link::after,[data-a=versus]::after,[data-a=scenes]::after,[data-a=opening]::after,[data-a=secrets]::after,[data-a=quiet]::after,.lab-head .square::after,#reading footer button::after{content:'';position:absolute;inset:-6px 0}
 }
+/* Guided first match: a window in the shade over the real control, plus one short card. */
+#lesson{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;overflow:visible;background:none;color:var(--ink);pointer-events:none;z-index:90}
+#lesson::backdrop{display:none}
+#lesson i{position:fixed;background:#020a12b8;pointer-events:auto}
+#lesson .ring{position:fixed;border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 4px #f4c85a3d;animation:lessonRing 1.5s ease-in-out infinite}
+#lesson .card{position:fixed;box-sizing:border-box;width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px 16px;border:1px solid var(--gold);border-radius:12px;background:#0b2031;box-shadow:0 12px 40px #000a;pointer-events:auto}
+#lesson .card small{color:var(--gold);font-size:13px}
+#lesson .card h2{margin:2px 0 6px;font-size:20px;line-height:1.2}
+#lesson .card p{margin:0 0 10px;font-size:15px;line-height:1.42;color:var(--ink)}
+#lesson .card .do{font-weight:700;color:var(--gold)}
+#lesson .card.big{width:min(440px,calc(100vw - 16px));padding:20px}
+#lesson .card.big h2{font-size:25px}
+#lesson .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#lesson .row .btn{min-height:44px}
+#lesson .stack{display:grid;gap:8px}
+#lesson .skip{min-height:44px;padding:0 4px;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#lesson .nudge{animation:lessonNudge .35s}
+body.learning #reading [data-a="read-hide"],body.learning #reading footer [data-a^="read-go"].alt{visibility:hidden}
+@keyframes lessonRing{50%{box-shadow:0 0 0 9px #f4c85a1f}}
+@keyframes lessonNudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-height:420px){#lesson .card{padding:9px 12px}#lesson .card h2{font-size:17px;margin-bottom:3px}#lesson .card p{font-size:14px;line-height:1.32;margin-bottom:5px}#lesson .card.big{padding:12px 16px}#lesson .card.big h2{font-size:20px}#lesson .stack{gap:2px}}
+@media(prefers-reduced-motion:reduce){#lesson .ring,#lesson .nudge{animation:none}}
+/* Helper: what every choice on this screen does. */
+#nav{grid-template-columns:.9fr 1.15fr 1.18fr 44px}
+#nav .help-key{padding:0;border-left:1px solid var(--line);color:var(--gold)}
+#nav .help-key svg{display:block}
+.helptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}@media(max-height:420px){.helptabs{gap:4px;margin-bottom:8px}.helptabs button{padding-left:7px;padding-right:7px;font-size:13px}}
+.helplist{display:grid;gap:0;margin:0 0 14px}
+.helplist>div{display:grid;grid-template-columns:26px 1fr;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.helplist svg{color:var(--accent);margin-top:1px}
+.helplist b{display:flex;justify-content:space-between;gap:10px}
+.helplist b em{flex:none;font-style:normal;font-weight:600;color:var(--gold);font-size:14px}
+.helplist p{grid-column:2;margin:0;color:var(--soft);font-size:15px;line-height:1.4}
+.lessonways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.lessonways .btn:only-child{grid-column:1/-1}
 
 .badge{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:7px;background:#ffdf9224;color:var(--gold);font-size:12px;font-weight:650;line-height:1.3;vertical-align:middle}
 .offer{margin:0 0 14px;padding-left:20px;line-height:1.5}
@@ -3100,6 +3135,8 @@ const storage={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
  put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
+const lessonPref='divergence-demo-lesson-v1',lessonRoles=['M'],lessonSeed={H:57,M:12};
+let lesson=null;
 const validSolo=(finished=false)=>{const p=storage.get(saveKey),st=p?.s;return st?.version===VERSION&&p.r==='M'&&(st.scene||'standard')==='standard'&&!!st.win===finished&&Array.isArray(st.users)&&st.users.length===countries.length&&[0,1,2].includes(st.diff)&&Array.isArray(st.H?.lv)&&Array.isArray(st.M?.lv)?p:null};
 // Sounds are synthesized: the page policy allows no external media. They never touch the world or its RNG.
 // Each note: [frequency, start, length, loudness, wave].
@@ -3290,6 +3327,7 @@ function scene(which,html){
  app.innerHTML=html;app.scrollTop=0;window.scrollTo(0,0)
 }
 function home(){
+ endLesson();
  finished(); // counts older players in before their next match ends
  if(s?.win&&!online)justFound=s.found||[];
  online=false;s=null;speed=0;stopNet();const saved=validSolo(),session=lastSeat(),last=!saved&&validSolo(true);
@@ -3302,7 +3340,8 @@ function home(){
  <div class="actions">
  ${saved?btn('resume',ico('play')+'Resume · '+titleOf(saved.r)+' · '+calendarDate(saved.s.day+(saved.s.offset||0),true),'primary wide'):''}
  ${session?btn('resume-net',ico('link')+'Rejoin Two-Player Duel','wide '+(!saved?'primary':'alt')):''}
- ${btn('solo',ico('one')+(saved?'New Game':'Play Solo'),saved||session?'alt':'primary')}
+ ${lessonButton(!saved&&!session&&!finished())}
+ ${btn('solo',ico('one')+(saved?'New Game':'Play Solo'),saved||session||lessonNew()&&!finished()?'alt':'primary')}
  ${btn('duel-soon',ico('two')+'Two-Player<span class="badge">Soon</span>','alt')}
  ${btn('full','<span class="fullgame"><b>Full Game</b><small>Play as Dawn · 6 scenarios</small></span>','alt wide')}
  ${last?btn('last-result',ico('graph',18)+'Last Result & Rematch','alt wide'):''}
@@ -3358,7 +3397,7 @@ function setup(role,restore=false){
  if(!restore){cfg={site:'CZ',pace:0};diff=1;plot='standard';opening=claims?.offset||0}
  cfg.firm=firm;if(!online)cfg.pace=0;
  selected=cfg.site;
- scene('setup',`<div class="setupbox">${bar(claims?'home':'roles')}
+ scene('setup',`<div class="setupbox">${bar(claims?'home':'roles',iconBtn('helper:setup','help','What does this do?'))}
  <div class="setupbody">
  <section class="choose">
  <div class="intro"><small>${r==='M'?'Mim · your lab':'Dawn · your research team'}</small><h1>Where will you start?</h1></div>
@@ -3407,6 +3446,7 @@ function startingDate(){
 function instructions(){
  pop('How to Play',`<div class="prose">
  <p><b>Free demo:</b> the standard match as Mim. Dawn, the other scenarios and Today’s World are in the full game.</p>
+ ${lessonWays()}
  <h3 class="orange">Playing as Mim</h3><p>You are an AI with a small group of testers. ${goal('M')} The online world is the ${num(GOAL_USERS/1e9)} billion people with a smartphone, about ${TARGET}% of humanity. Smarter answers speed up growth, but also raise Fear. Mobile apps help users spread you across borders. Citing sources calms the public.</p>
  <h3 class="teal">Playing as Humanity</h3><p>You lead the lab. ${goal('H')} Benchmarking speeds up daily R&D. A field test in another country earns progress and permanently slows Mim's growth there by a quarter. Once a country is tested, you can build a firewall that cuts Mim's growth there by 85% for 35 days.</p>
  <p>The first side to reach its goal wins. If both get there on the same day, it is a draw.</p>
@@ -4994,7 +5034,7 @@ function shoot(){
  while(film.reel.length&&film.reel.at(-1)[0]>s.day)film.reel.pop();
  const seen=film.reel.at(-1)?.[0]??-9;if(s.day===seen||s.day-seen<2&&!s.win)return;
  film.reel.push([s.day,countries.map((c,i)=>{const n=s.users[i];return n?Math.max(1,Math.round(Math.sqrt(Math.min(1,n/c.pop))*8)):s.tests[c.code]&&activeShield(s,c.code)?9:0}).join('')]);
- if(film.reel.length%5===0||s.win)storage.put(filmKey,film)
+ if(!lesson&&(film.reel.length%5===0||s.win))storage.put(filmKey,film)
 }
 function playFilm(cv){
  if(!cv||!board)return;shoot();
@@ -6151,9 +6191,10 @@ function updateNav(){
  if(!nav.firstElementChild){
   nav.innerHTML=btn('tab:world',ico('map')+'Map')+
    btn('tab:lab',ico('lab')+`R&D <em title="Available credits">${ico('bolt',12)}<span></span></em>`)+
-   btn('tab:news',ico('news')+'Press<em class="badge" hidden></em>')
+   btn('tab:news',ico('news')+'Press<em class="badge" hidden></em>')+
+   btn('helper',ico('help',20),'help-key','title="What does this do?" aria-label="What does this do? Explains this screen"')
  }
- for(const button of nav.children)button.setAttribute('aria-pressed',String(button.dataset.a==='tab:'+tab));
+ for(const button of nav.querySelectorAll('[data-a^="tab:"]'))button.setAttribute('aria-pressed',String(button.dataset.a==='tab:'+tab));
  const count=impactCount(s,r,seen),pause=readingNow();
  const needs=!s.win&&(pause?!readingResolved(pause):pendingChoice(s,r));
  const el=nav.querySelector('.badge'),points=nav.querySelector('em span');
@@ -6197,7 +6238,7 @@ function refresh(reset=false){
   if(ms){ms.classList.remove('is-flash');void ms.offsetWidth;ms.classList.add('is-flash')}
  }
  paintMap();syncReading();
- if(s.win&&!ended){
+ if(s.win&&!ended&&!lesson){
   ended=true;speed=0;if(!playedEnd)noteFinish();
   // The winning wave crosses the map before the report covers it.
   if(!playedEnd&&s.win===r&&!online&&!stillTrips.matches&&!document.hidden&&lights&&board.win?.offsetParent){
@@ -6484,7 +6525,7 @@ function guidePanel(){
  <div class="statline">${m&&s.world&&s.day>14?'Interest <b>'+Math.round(s.interest)+'</b><i class="lw"> speeds growth</i>, Fear <b>'+Math.round(s.fear)+'</b><i class="lw"> slows it</i>':m?'<b>'+s.reached+'</b> / '+countries.length+' countries · Interest <b>'+Math.round(s.interest)+'</b> · Fear <b>'+Math.round(s.fear)+'</b>':'Tests <b>'+Object.keys(s.tests).length+'</b> · Progress <b>+'+decimal(research(s))+'%/day</b>'}</div>
  ${s.win?'':`<div class="statline milestone">${(p=>(p&&!m?'':nextMilestone())+p)(pathRow())}</div>`}
  ${step}
- ${early?wallFocus()+rivalSite():''}
+ ${early?wallFocus()+rivalSite():lesson?rivalSite():''}
  ${activeSummary(effectDue,storyShown)}
  ${storyReceipt(storyShown||effectDue)}</div>`
 }
@@ -7156,7 +7197,7 @@ document.addEventListener('keyup',e=>presses.delete(e.code),true);
 window.addEventListener('blur',releaseControls);
 document.addEventListener('visibilitychange',releaseControls);
 function offerReading(p){
- if(!p||online||isInfoReport(p))return;
+ if(!p||online||lesson||isInfoReport(p))return;
  if(storyMode!=='all'&&(p.rate!==4||(storyMode!=='four'&&performance.now()>activeUntil)))return;
  p.waiting=true;
  lastNotice=p.key
@@ -7241,7 +7282,7 @@ function showReading(){
  <section class="story-intro">
  <small>${follow?'Aftermath':b.after?'Weeks Later':b.beta?'From the Lab':'Story Event'} · ${esc(place(item.code||storyPlace(s,b)))}</small>
  <h2 id="readingTitle">${esc(title)}</h2>${why}${active&&!ready?proofBox(a):''}</section>
- <div class="story-turn">${action}${hint?`<p class="fine">${hint}</p>`:''}</div></div>
+ <div class="story-turn">${action}${hint?`<p class="fine">${hint}</p>`:''}${active&&!ready?btn('helper:story',ico('help',16)+' How do I decide?','link'):''}</div></div>
  <footer><span role="status" class="${online?'network-message':'solo-help'}">${readingHint(p)}</span>${actions}</footer>`;
  const fresh=lastNotice!==p.key;
  lastNotice=p.key;
@@ -7479,7 +7520,7 @@ function stillCurrent(){
  return false
 }
 function saveWorld(){
- if(!online&&s&&page==='play'&&stillCurrent()){
+ if(!lesson&&!online&&s&&page==='play'&&stillCurrent()){
   const press=tab==='news'?{rate:pressRate,back:pressBack,article,filter:newsFilter,ms}:null;
   const timer={rate:speed||soloReading?.rate||press?.rate||lastRate,ms};
   try{
@@ -7634,7 +7675,7 @@ function frame(t){
     else if(!online&&ms>=DAY_MS){
      while(ms>=DAY_MS&&!s.win){
       const prevSeq=s.seq;
-      ms-=DAY_MS;tick(s);if(s.lastFound===s.day)noteSecrets();
+      ms-=DAY_MS;tick(s);if(s.lastFound===s.day&&!lesson)noteSecrets();
       soloReading=readingBreak(s,prevSeq,speed);
       if(soloReading){cue('story');offerReading(soloReading);speed=0;ms=0;break}
      }
@@ -7687,6 +7728,238 @@ function menuGame(){
  ${btn('instructions',ico('help',17)+' How to play','alt')}
  ${btn('sources',ico('book',17)+' Calendar & sources','alt')}</div></div>`)
 }
+// ---- Helper: what every choice on the current screen does, with today's real numbers ----
+const helpTopics={map:'Map',country:'Country',lab:'R&D',press:'Press',story:'Stories',clock:'Clock',words:'Words'};
+function helpHere(){
+ if(page==='setup')return 'setup';
+ if(readingBox.open)return 'story';
+ if(tab==='lab')return 'lab';
+ if(tab==='news')return 'press';
+ return $('#panel [data-a="guide"]')?'country':'map'
+}
+function helpRows(topic){
+ const m=r==='M',live=!!s&&!s.win,me=titleOf(r),them=titleOf(foe(r)),row=(icon,name,text,value='')=>`<div>${ico(icon,20)}<b><span>${name}</span>${value?`<em>${value}</em>`:''}</b><p>${text}</p></div>`;
+ if(topic==='setup')return [
+  row('pin','Country','Your home base. It sets how many credits you start with and how much people trust you.'),
+  online?'':row('lab','Company','Who builds your AI. Each one is better at some things and worse at others.'),
+  online?row('tune','Strategy','Choose the balance you want. The line under the slider says what you gain and what you give up.'):row('target','Easy, Normal, Hard','How strong the rival is, and how many wrong calls you can afford. Start with Easy.'),
+  online?'':row('map','Scenario','Changes one rule of the match. Standard is best for a first game.'),
+  row('clock','Start month','The month the match begins. The calendar brings its own news.')];
+ if(topic==='map')return [
+  row('graph','Top score',m?'Your share of the online world against Dawn Progress. Reach 100% first.':'Dawn Progress against Mim’s share of the online world. Reach 100% first.'),
+  row('map','Colors','The stronger the orange, the more people in that country use Mim. A shield marks a country Dawn has tested.'),
+  row('target','Tap a country','Opens its details and what your team can do there.'),
+  row('route','Teams','Shows your two field teams, where they are and where they could go next.',live?s.jobs.filter(j=>j.r===r).length+' of 2 busy':''),
+  row('search','Find country','Search by name when a country is too small to tap.'),
+  row('news','News strip','The latest headline. Tap it to read more. The clock waits while you read.')];
+ if(topic==='country'){
+  const o=live&&selected?offer(s,r,selected):null,cost=x=>x&&!x.job?kred(x.price)+' · '+fmtDays(x.days):'';
+  const trial='Brings up to 300 new testers and makes Mim grow faster in this country for 14 days.';
+  const test='Adds Dawn Progress and slows Mim in this country by 25% for good. It also unlocks a firewall here.';
+  return [
+   m?row('route','Local Trial',trial,cost(o)):row('route','Field Test',test,o?.shield?'':cost(o)),
+   m?row('shield','Dawn’s shield','If Dawn has tested this country, you grow 25% slower here. An active firewall cuts growth by 85%.')
+    :row('shield','Firewall','Cuts Mim’s growth in this country by 85% for 35 days. Test the country first.',o?.shield?cost(o):''),
+   row('bolt','The price','Teams and R&D share the same credits. Far or crowded countries can cost more. Tap the project name to see why.'),
+   row('clock','The days','Your team is away for that long. The effect starts when it is done.'),
+   row('one','Two teams','You can run two projects at once. A third has to wait.')]
+ }
+ if(topic==='lab'){
+  const text=m?['Smarter answers. Mim grows faster everywhere, but people also get more afraid.','Easier to share. Users carry Mim across borders.','Sources and honesty. People fear Mim less, now and after every broadcast.','A worldwide show that boosts Mim at once. Can run every 16 days.']
+   :['Dawn Progress grows faster every day until the end.','Field tests finish sooner and bring more progress.','Slows Mim in the whole world.','Volunteers add Dawn Progress at once. Can run every 16 days.'];
+  return [
+   ...[0,1,2,3].map(t=>{
+    const u=live?investment(s,r,t):null;
+    return row(labIcons[r][t],labTags[r][t],text[t]+(u&&!u.full?` <span>Next: ${investmentName(u)}.</span>`:''),u?u.full?'Maxed':kred(u.cost):'')
+   }),
+   row('bolt','Credits','Your budget for everything. It fills up a little every day.',live?devPoints(s,r)+' now · +'+decimal(income(s,r))+'/day':''),
+   online?'':row('target','Gold mark',`The branch that slows ${them}’s current plan. A good choice when you are unsure.`)]
+ }
+ if(topic==='press')return [
+  row('news','Headlines','Everything that has happened. Tap one to read it.'),
+  row('graph','Impacts','Only the news that changed the numbers in your match.'),
+  row('clock','Calendar','What is coming up in the next days.'),
+  row('bulb','The number and “!”','A number means new impacts you have not read. “!” means a story is waiting for your decision.'),
+  row('pause','Clock','Time stands still while you are in Press. Go back to the map to continue.')];
+ if(topic==='story')return [
+  row('book','Read what happened','The text tells you who is affected and what is at stake.'),
+  row('check','Checked','Someone confirmed this fact. You can rely on it.'),
+  row('help','Unverified or Older','Nobody confirmed it, or it may be out of date. Do not build a decision on it alone.'),
+  m?row('two','Two choices','What Mim does next. One fits the checked facts better. It moves your Interest and Fear, and can help Dawn.')
+   :row('two','Two responses','What your team tells the public. One fits the checked facts better. It can speed Dawn up or slow Mim down.'),
+  online?'':row('target','A wrong call',`${them} gets ${MISS[0]} days closer to its goal. At a turning point it is ${MISS[1]} days.`),
+  row('clock','No answer',m?'Mim decides alone when the time runs out.':online?'You simply miss the chance to respond.':'Counts as a wrong call.')];
+ if(topic==='clock')return [
+  row('pause','Pause','Stops the days. You can still look around, upgrade and send teams.'),
+  row('play','1×','One day takes 5 seconds. Good for the first match.'),
+  row('play','2× and 3×','The same match, faster.'),
+  row('play','4×','One day takes 1.25 seconds. Use it when you are saving up credits.'),
+  row('news','Stories','A story that needs you stops the clock, so you will not miss it.'),
+  row('menu','Menu','Save and leave, sound, and how often stories interrupt you.')];
+ return [
+  row('graph','Dawn Progress','How finished the human AI is. At 100 Dawn wins.',live?towards(s.progress,100,true)+' / 100':''),
+  row('two','Users','People using Mim. All 5 billion people online means Mim wins.',live?compact(s.total):''),
+  row('bulb','Interest','How curious people are about Mim. High Interest helps Mim grow.',live?String(Math.round(s.interest)):''),
+  row('closer','Fear','How worried people are. High Fear slows Mim down.',live?String(Math.round(s.fear)):''),
+  row('bolt','Credits','What you pay with, for R&D and for teams.',live?String(devPoints(s,r)):''),
+  row('target','Turning point','A big story. It changes the world and counts more than the others.')]
+}
+function helper(topic=''){
+ const here=helpHere(),t=topic==='setup'||helpTopics[topic]?topic:here,m=r==='M';
+ const tabs=page==='setup'?'':`<div class="helptabs" role="group" aria-label="Help topics">${Object.entries(helpTopics).map(([k,v])=>btn('helper:'+k,v,'chip',`aria-pressed="${k===t}"`)).join('')}</div>`;
+ const lead={setup:'Everything here can stay as it is. Tap Start Game when you are ready.',map:m?'Spread Mim to the whole online world before Dawn is finished.':'Finish Dawn before Mim reaches the whole online world.',country:'What your team can do in one country.',lab:'Four ways to get better. Tap a card to preview it. You pay only when you confirm.',press:'All the news in one place.',story:'How to make a good call.',clock:'The buttons next to the date.',words:'What the numbers mean.'}[t];
+ pop('What does this do?',`${tabs}<p class="helplead">${lead}</p><div class="helplist">${helpRows(t).join('')}</div>${btn('close','Got it','primary wide')}`,t==='setup'?'Before the match':helpTopics[t])
+}
+// ---- Guided first match: the real game, one control at a time. Nothing from it is saved. ----
+const tapOn=sel=>()=>[...document.querySelectorAll(sel)].find(x=>x.getClientRects().length)||null;
+function lessonSteps(role){
+ const m=role==='M',home=foe(role),site=s[home].site,rival=titleOf(home),land=esc(place(site));
+ const only=re=>a=>re.test(a),work='job:'+site+':';
+ return [
+  {big:1,small:'January 1, 2027 · 6:40 a.m.',title:m?'You just woke up':'Your phone will not stop ringing',
+   text:m?`Cyberattacks hit hospitals and banks overnight. Nobody knows who did it. Frightened people are asking their phones what is going on, and ${s.total} of them are asking <b>you</b>. You are Mim, a brand new AI. A team of scientists is rushing to finish its own AI, Dawn. You want to reach everyone first.`
+    :'Cyberattacks hit hospitals and banks overnight. Nobody knows who did it. And a new AI called Mim is jumping from phone to phone. You are a researcher. Your lab is building <b>Dawn</b>, an AI people can trust. You have to finish it before Mim is everywhere.',
+   next:m?'Look around':'Go to the lab'},
+  {at:tapOn('#score'),title:'This is the race',text:m?'On one side, how much of the online world uses you. On the other, how far Dawn is. The first to reach 100% wins.':'On one side, how far Dawn is. On the other, how much of the online world uses Mim. The first to reach 100% wins.',next:'Next'},
+  {at:tapOn('#nav [data-a="tab:lab"]'),allow:only(/^tab:lab$/),until:()=>tab==='lab',title:m?'Make yourself better':'This is your lab',text:'R&D is where you improve. The number shows your credits. You pay for everything with them.',act:'Tap R&D'},
+  {at:tapOn('#panel .lab-options [data-a="plan:0"]'),allow:only(/^plan:0$/),until:()=>!!modal.querySelector('[data-a^="up:0"]'),title:'Pick a project',text:`Each card is an upgrade, with its price. ${m?'This one makes your answers smarter.':'This one speeds up your research.'} You have extra credits for practice.`,act:`Tap ${labTags[role][0]}`},
+  {at:tapOn('#dialog [data-a^="up:0"]'),allow:only(/^up:0/),until:()=>s[role].lv[0]>0,need:()=>modal.open,title:'Look before you pay',text:'This page shows what changes and what it costs. Nothing is spent until you confirm.',act:'Tap Develop'},
+  {at:tapOn('#nav [data-a="tab:world"]'),allow:only(/^tab:world$/),until:()=>tab==='world',enter:close,title:'Now the world',text:'Upgrades work everywhere. Teams work in one country. You send them from the map.',act:'Tap Map'},
+  {at:tapOn(`#panel [data-a="pick:${site}"]`),allow:a=>a==='pick:'+site,until:()=>!!document.querySelector(`#panel [data-a^="${work}"]`),title:`${rival} lives here`,text:`${land} is your rival’s home. You can open any country on the map, but let’s start with this one.`,act:`Tap ${land}`},
+  {at:tapOn(`#panel [data-a^="${work}"]`),allow:a=>a.startsWith(work),until:()=>s.jobs.some(j=>j.r===role&&j.code===site),need:()=>!!document.querySelector(`#panel [data-a^="${work}"]`),title:'Send a team',text:m?'A trial brings new users and makes you grow faster here for two weeks. The button shows the price.':'A field test moves Dawn forward and slows Mim here for good. The button shows the price.',act:m?'Tap Launch Trial':'Tap Start Field Test'},
+  {at:tapOn('.speeds [data-a="speed:1"]'),allow:only(/^speed:[1-4]$/),until:()=>speed>0||readingBox.open,title:'Start the clock',text:'So far, time stood still. At 1× a day takes 5 seconds, at 4× just over one. You can pause whenever you want.',act:'Tap 1×'},
+  {watch:1,at:tapOn('.clockrow'),allow:only(/^speed:[0-4]$/),until:()=>readingBox.open,title:'Days are passing',text:'Your team is at work and credits are coming in. In a moment a story will stop the clock.'},
+  {title:'A story needs you',text:'Read what happened, then look at the facts. <b>Checked</b> means someone confirmed it. <b>Unverified</b> means nobody did. Then choose one of two answers. A wrong call helps your rival.',next:'Read the story'},
+  {free:1,allow:a=>/^(decide|respond|read-choices|helper|close)/.test(a)||a.startsWith('read-go')&&readingResolved(readingNow()),until:()=>!readingBox.open&&!modal.open&&!pendingChoice(s,role),need:()=>readingBox.open||modal.open||!pendingChoice(s,role)},
+  {at:tapOn('#nav [data-a="tab:news"]'),enter:()=>{speed=0;close();refresh()},allow:only(/^tab:news$/),until:()=>tab==='news',title:'This is the news',text:'Every story is kept in Press. A number means something new happened. A “!” means a decision is waiting for you.',act:'Tap Press'},
+  {at:tapOn('#panel .headline'),title:'Read in peace',text:'Everything that happened, newest first. In a match, tap any headline to read more. The clock stands still while you are here.',next:'Next'},
+  {at:tapOn('#nav [data-a="helper"]'),allow:only(/^helper$/),until:()=>modal.open,title:'Lost? Tap here',text:'The question mark explains every choice on the screen you are looking at.',act:'Tap ?'},
+  {free:1,allow:only(/^(helper|close)/),until:()=>!modal.open},
+  {big:1,end:1,small:'Practice complete',title:m?'Now go and win the world':'Now you know your lab',text:'Upgrade in R&D, send teams from the map, answer the stories. That is the whole game. This practice match was not saved.'}]
+}
+const lessonNow=()=>lesson?.steps[lesson.i];
+function startLesson(role){
+ if(online||!lessonRoles.includes(role))return;
+ if(lesson)endLesson();else saveWorld();
+ close();
+ const keep={cfg:{...cfg},diff,plot,opening,r};
+ lesson={role,i:0,keep,steps:[],root:null,stamp:''};
+ const base={site:'CZ',pace:0,firm:'everychat'},other={site:'US',pace:0,firm:'humanist'};
+ const world=newSecrets(createWorld({seed:lessonSeed[role],offset:0,[role]:base,[foe(role)]:other,bot:foe(role),diff:0,scene:'standard'}));
+ world[role].pts=30;
+ beginGame(world,role);
+ speed=0;refresh(true);
+ lesson.steps=lessonSteps(role);
+ document.body.classList.add('learning');
+ requestAnimationFrame(lessonFrame)
+}
+function endLesson(){
+ if(!lesson)return;
+ const {keep,root}=lesson;
+ lesson=null;root?.remove();
+ document.body.classList.remove('learning');
+ resetReading();speed=0;
+ cfg=keep.cfg;diff=keep.diff;plot=keep.plot;opening=keep.opening;r=keep.r;
+ storage.put(lessonPref,1)
+}
+function lessonGo(i){
+ lesson.i=i;lesson.stamp='';
+ lessonNow().enter?.()
+}
+function lessonNudge(){
+ const card=lesson?.root?.querySelector('.card');
+ if(!card)return;
+ card.classList.remove('nudge');void card.offsetWidth;card.classList.add('nudge')
+}
+// Only the control being taught reacts. Everything else shakes the card.
+function lessonBlocks(e,b){
+ if(!lesson)return false;
+ const a=b?.dataset.a||'';
+ if(a.startsWith('lesson')||a==='sound'||b&&lessonNow().allow?.(a))return false;
+ const now=lessonNow();
+ if(now?.next&&now.at?.()?.contains(e.target)){lessonGo(lesson.i+1);return true}
+ if(b||e.target===modal||e.target.closest('#lesson')){lessonNudge();return true}
+ return false
+}
+function lessonCard(step){
+ const cards=lesson.steps.filter(x=>!x.free&&!x.big),n=cards.indexOf(step)+1,last=lessonRoles.filter(x=>x!==lesson.role)[0];
+ const skip=btn('lesson-skip','Skip tutorial','skip');
+ const foot=step.end?`<div class="stack">${btn('lesson-end:solo',ico('play')+'Play for real','primary wide')}${last?btn('lesson:'+last,'Try the other side: '+titleOf(last),'alt wide'):''}${btn('lesson-end:home','Home','alt wide')}</div>`
+  :`<div class="row">${skip}${step.next?btn('lesson-next',step.next,'primary'):step.act?`<span class="do">${step.act}</span>`:''}</div>`;
+ return `<small>${step.small||'Step '+n+' of '+cards.length}</small><h2>${step.title}</h2><p>${step.text}</p>${foot}`
+}
+function lessonHole(step){
+ const el=step.at?.();
+ if(!el)return null;
+ let b=el.getBoundingClientRect(),box=el.closest('.scroll,.modalbody');
+ let l=b.left,t=b.top,R=b.right,B=b.bottom;
+ if(box){const c=box.getBoundingClientRect();l=Math.max(l,c.left);t=Math.max(t,c.top);R=Math.min(R,c.right);B=Math.min(B,c.bottom)}
+ return {l:Math.max(0,l-4),t:Math.max(0,t-4),r:Math.min(innerWidth,R+4),b:Math.min(innerHeight,B+4)}
+}
+function lessonPlace(root,step,hole){
+ const W=innerWidth,H=innerHeight,set=(el,l,t,w,h)=>{el.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px`};
+ const [a,b,c,d]=root.querySelectorAll('i'),ring=root.querySelector('.ring'),card=root.querySelector('.card');
+ ring.hidden=!hole;
+ if(step.watch)for(const x of [a,b,c,d])set(x,0,0,0,0);
+ else if(!hole){set(a,0,0,W,H);for(const x of [b,c,d])set(x,0,0,0,0)}
+ else{set(a,0,0,W,hole.t);set(b,0,hole.b,W,H-hole.b);set(c,0,hole.t,hole.l,hole.b-hole.t);set(d,hole.r,hole.t,W-hole.r,hole.b-hole.t)}
+ card.style.cssText='';
+ if(!hole){const q=card.getBoundingClientRect();card.style.left=(W-q.width)/2+'px';card.style.top=Math.max(8,(H-q.height)/2)+'px';return}
+ set(ring,hole.l,hole.t,hole.r-hole.l,hole.b-hole.t);
+ const sides=[{x:0,y:hole.b,w:W,h:H-hole.b},{x:0,y:0,w:W,h:hole.t},{x:0,y:0,w:hole.l,h:H},{x:hole.r,y:0,w:W-hole.r,h:H}];
+ let best=null;
+ for(const q of sides){
+  const w=Math.min(340,q.w-20);
+  if(w<190)continue;
+  card.style.width=w+'px';
+  const h=card.scrollHeight+2,score=Math.min(1,(q.h-20)/h);
+  if(!best||score>best.score+.01)best={...q,cw:w,ch:Math.min(h,q.h-20),score}
+ }
+ const mid=(hole.l+hole.r)/2,x=best.w===W?Math.min(W-best.cw-8,Math.max(8,mid-best.cw/2)):best.x+(best.x?10:best.w-best.cw-10);
+ const y=best.w===W?(best.y?hole.b+10:hole.t-best.ch-10):Math.min(H-best.ch-8,Math.max(8,(hole.t+hole.b)/2-best.ch/2));
+ if(best.score<1&&step.next){
+  card.style.cssText=`left:${x}px;top:8px;width:${best.cw}px`;
+  card.style.top=(hole.t>H-hole.b?8:Math.max(8,H-card.offsetHeight-8))+'px';
+  return
+ }
+ card.style.cssText=`left:${x}px;top:${y}px;width:${best.cw}px;max-height:${best.ch}px`
+}
+function lessonFrame(){
+ if(!lesson)return;
+ requestAnimationFrame(lessonFrame);
+ let step=lessonNow();
+ if(step.until?.()){lessonGo(lesson.i+1);step=lessonNow()}
+ else if(step.need&&!step.need()){
+  if(step.free)showReading();else lessonGo(lesson.i-1);
+  step=lessonNow()
+ }
+ const host=modal.open?modal:readingBox.open?readingBox:document.body;
+ let root=lesson.root;
+ if(!root){
+  root=lesson.root=document.createElement('div');root.id='lesson';root.popover='manual';
+  root.innerHTML='<i></i><i></i><i></i><i></i><div class="ring"></div><div class="card" role="status"></div>'
+ }
+ if(step.free){root.remove();lesson.stamp='';return}
+ if(root.parentNode!==host){host.append(root);lesson.stamp=''}
+ if(root.showPopover&&!root.matches(':popover-open'))root.showPopover();
+ const fresh=lesson.shown!==step;
+ if(fresh){
+  lesson.shown=step;
+  const card=root.querySelector('.card');
+  card.className='card'+(step.big?' big':'');card.innerHTML=lessonCard(step);card.scrollTop=0;
+  step.at?.()?.scrollIntoView({block:'center'});
+  if(step.next||step.end)card.querySelector('.primary').focus({preventScroll:true})
+ }
+ const hole=lessonHole(step),stamp=[lesson.i,innerWidth,innerHeight,hole&&Object.values(hole).map(Math.round)].join();
+ if(stamp===lesson.stamp)return;
+ lesson.stamp=stamp;
+ if(!fresh&&hole&&hole.b-hole.t<30)step.at()?.scrollIntoView({block:'center'});
+ lessonPlace(root,step,hole)
+}
+for(const box of [modal,readingBox])box.addEventListener('cancel',e=>{if(lesson&&!(box===modal&&lessonNow().allow?.('close')))e.preventDefault()});
+const lessonWays=()=>online||claims?'':`<div class="lessonways">${lessonRoles.map(x=>btn('lesson:'+x,'Practice as '+titleOf(x),'alt')).join('')}</div>`;
+const lessonNew=()=>!storage.get(lessonPref);
+const lessonButton=lead=>lessonNew()?btn('lesson:'+lessonRoles[0],ico('bulb')+'Learn to Play · 3 min',(lead?'primary':'alt')+' wide'):'';
 function clickAction(a){
  const [op,v,w,y]=a.split(':');let i=Number(v);
  switch(op){
@@ -7698,6 +7971,11 @@ function clickAction(a){
  case 'home':
   if(online&&location.hash&&location.protocol!=='file:')history.replaceState(null,'',location.pathname);
   saveWorld();home();break;
+ case 'helper':helper(v);break;
+ case 'lesson':startLesson(v);break;
+ case 'lesson-next':if(lesson)lessonGo(lesson.i+1);break;
+ case 'lesson-skip':home();break;
+ case 'lesson-end':home();if(v==='solo')clickAction('solo');break;
  case 'solo':close();pickRole(false);break;
  case 'duel-soon':teaseDuel();break;
  case 'full':offerFull(v==='dawn'?'This demo plays Mim’s side. Dawn is part of the full game.':v?'This scenario is part of the full game.':'');break;
@@ -7852,7 +8130,7 @@ function repeatedTap(e,b){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');
- if(repeatedTap(e,b))return;
+ if(repeatedTap(e,b)||lessonBlocks(e,b))return;
  wakeSound();
  if(b&&!b.disabled){clickAction(b.dataset.a);return}
  if(e.target===modal){const a=modal.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)close()}
@@ -7863,13 +8141,14 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(!e.repeat)wakeSound();
- if(e.target.matches('input,textarea')||modal.open||readingBox.open||page!=='play'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target.matches('input,textarea')||modal.open||readingBox.open||page!=='play'||lesson||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='?'){helper();return}
  if(e.code==='Space'&&!e.target.closest('button')){
   e.preventDefault();
   if(!e.repeat)clickAction('speed:'+(speed?0:continueRate()))
  }
  if(/^[0-4]$/.test(e.key))clickAction('speed:'+e.key);
- if(e.key==='Escape'){if(tab==='news')clickAction('leave-news');else menuGame()}
+ if(e.key==='Escape'){e.preventDefault();if(tab==='news')clickAction('leave-news');else menuGame()}
 });
 document.addEventListener('visibilitychange',()=>{
  prev=performance.now();
